@@ -8,6 +8,17 @@ outputs/
 data/prototypes.npz
 data/prototypes/
 
+# dataset-derived & regenerable (crops from make_crops_from_masks.py, eval copies)
+data/ds_crops/
+data/ds_eval/
+
+# the datasets themselves live outside the repo; ignore if copied in (too large for git)
+datasets/
+*.tar.gz
+
+# training logs
+*.log
+
 # trained weights / checkpoints (too large for git)
 *.pt
 *.pth
