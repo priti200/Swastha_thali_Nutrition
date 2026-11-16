@@ -27,6 +27,8 @@ class ThaliPipeline:
     def __init__(self, cfg: dict, root: Path):
         self.device = resolve_device(cfg["device"])
         c = cfg["classifier"]
+        if cfg["segmentation"].get("require_prototypes", False) and not (root / c["prototypes"]).is_file():
+            raise ValueError("This configuration requires dish prototypes. Run build_prototypes.py first.")
         self.segmenter = GroundedSAM2(cfg["segmentation"], self.device)
         self.encoder = FeatureEncoder(c["encoder"], self.device)
         self.knn = PrototypeKNN.load(root / c["prototypes"], k=c["k"], min_similarity=c["min_similarity"])
@@ -42,8 +44,10 @@ class ThaliPipeline:
         segments, plate_box = self.segmenter(image)
         crops = [s.crop(image) for s in segments]
 
+        embeddings = np.empty((0, 0), dtype=np.float32)
         if self.knn is not None and segments:
-            preds, source = self.knn.predict(self.encoder(crops)), "knn"
+            embeddings = self.encoder(crops)
+            preds, source = self.knn.predict(embeddings), "knn"
         else:
             preds, source = [(s.det_label, s.score) for s in segments], "grounding_dino"
 
@@ -66,6 +70,7 @@ class ThaliPipeline:
             "plate_box": None if plate_box is None else [round(float(v), 1) for v in plate_box],
             "segments": segments,
             "crops": crops,
+            "embeddings": embeddings,
         }
 
 

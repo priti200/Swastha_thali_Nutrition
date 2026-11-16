@@ -1,0 +1,26 @@
+# Development candidate: separate localization prompts, shared NMS and dish classifier.
+device: auto
+segmentation:
+  require_prototypes: true
+  grounding_dino: IDEA-Research/grounding-dino-tiny
+  sam2: facebook/sam2.1-hiera-small
+  food_prompt: "food ."
+  food_prompts:
+    - "bowl ."
+    - "rice . bread . fruit . vegetables ."
+    - "food ."
+  plate_prompt: "plate ."
+  box_threshold: 0.25
+  text_threshold: 0.25
+  nms_iou: 0.5
+  max_box_fraction_of_plate: 0.6
+  min_box_inside_plate: 0.0
+classifier:
+  encoder: facebook/dinov2-small
+  prototypes: data/prototypes.npz
+  k: 5
+  min_similarity: 0.35
+weight:
+  plate_diameter_cm: 28.0
+  fallback_px_per_cm: 20.0
+dish_table: data/dish_table.csv
