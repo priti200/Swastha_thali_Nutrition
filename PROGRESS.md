@@ -1,6 +1,49 @@
 # Project Progress — Thali Dish, Weight & Nutrition Estimation
 
-_Last updated: 2026-11-06_
+_Last updated: 2026-11-17_
+
+## Latest: recognition improvement (17 November 2026)
+
+Expanded the prototype bank from 1,025 crops / 52 plates to **3,809 crops / 183
+plates**, sampling across plates before adding repeated views. Selected nine
+neighbours and mask NMS at 0.50 using only the 12 development plates.
+
+Reserved 36 additional plates absent from the original prototypes, excluded all
+their views from the expanded bank, and compared both configurations on one view
+per plate. On these **401 dishes**, precision rose **59.0% to 66.8%**, recall
+**68.6% to 77.3%**, and F1 **63.4% to 71.7%** (275 to 310 correct dishes).
+
+The frozen new configuration also improved the previously reported 36-plate /
+407-dish set: **55.6% to 66.1% precision**, **65.1% to 77.1% recall**, and
+**60.0% to 71.2% F1** (265 to 314 correct). This second comparison reuses the
+earlier test set and is not an additional fresh holdout.
+
+The tested configuration is now `config.yaml`, with the previous default retained
+as `config.round1.yaml`. Eleven tests pass. Weight/nutrition and the proposed
+colour/texture ViT remain unvalidated. See the
+[round-two report](docs/results/evaluation-round2-2026-11-17.md).
+
+## Earlier: measured detection improvement (17 November 2026)
+
+Built training-only prototypes (1,025 crops, 41 dishes), added a repeatable
+one-to-one mask/label evaluator, and tuned detection on 12 development plates.
+The first generic-food/plate-containment revision reduced recall and was rejected.
+Separate bowl and broad-food prompts with a 0.25 confidence threshold performed
+best on development F1 and were frozen before the final evaluation.
+
+On **36 separate held-out WED plates, 407 annotated dishes**, original vs new
+results were **54.0% vs 55.6% precision**, **13.3% vs 65.1% recall**, and
+**21.3% vs 60.0% F1**. Correctly named and segmented dishes rose from **54 to 265**.
+A correct prediction requires dish-name agreement and mask IoU >= 0.50; these
+figures are not directly comparable with the earlier six-image sanity check.
+
+That round's configuration is retained as `config.round1.yaml`; the original is
+`config.baseline.yaml`. Five evaluator tests passed at that stage. The training loop also
+uses final partial batches/accumulation groups, but no SegFormer retraining was
+performed in this experiment. Weight and nutrition accuracy remain unvalidated.
+See [full evaluation](docs/results/evaluation-2026-11-17.md).
+
+The sections below describe progress recorded before this latest experiment.
 
 A running record of what has been built, what was measured, and what comes next.
 For how to run the code see [README.md](README.md).
@@ -58,7 +101,7 @@ Found and integrated the **IIIT Hyderabad Indian Thali dataset**:
 
 - Retrieved the gram weights and label names from the authors' GitHub (not in the archives).
 - Wrote dataset loaders (`thali/thali_data.py`) and a visual check (`inspect_datasets.py`).
-- **Verified all 1,394 WED plates** align correctly (image ↔ mask ↔ weight). A visual check
+- **Verified all 1,394 WED images** align correctly (image ↔ mask ↔ weight). A visual check
   confirmed masks sit exactly on the right food (e.g. rice 254 g, curd 177 g, papad 6 g).
 
 ### Phase 5 — Measuring the pipeline on real data

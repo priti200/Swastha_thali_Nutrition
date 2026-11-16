@@ -1,0 +1,814 @@
+{
+  "date": "2026-11-17",
+  "summary": {
+    "config": {
+      "predicted": 100,
+      "actual": 407,
+      "correct": 54,
+      "localized": 65,
+      "precision": 0.54,
+      "recall": 0.13267813267813267,
+      "f1": 0.21301775147928992,
+      "localization_recall": 0.1597051597051597,
+      "mean_inference_seconds": 1.2003481805546068
+    },
+    "config.precise": {
+      "predicted": 477,
+      "actual": 407,
+      "correct": 265,
+      "localized": 351,
+      "precision": 0.5555555555555556,
+      "recall": 0.6511056511056511,
+      "f1": 0.5995475113122172,
+      "localization_recall": 0.8624078624078624,
+      "mean_inference_seconds": 2.446643772220543
+    }
+  },
+  "manifest": {
+    "dev": [
+      "20250521/Set7",
+      "20250520/Set20",
+      "20250520/Set22",
+      "20250516/Set26",
+      "20250520/Set18",
+      "20250516/Set22",
+      "20250521/Set8",
+      "20250524/Set20",
+      "20250517/Set1",
+      "20250512/Set8",
+      "20250523/Set28",
+      "20250515/Set19"
+    ],
+    "test": [
+      "20250526/Set20",
+      "20250520/Set7",
+      "20250516/Set27",
+      "20250523/Set20",
+      "20250521/Set4",
+      "20250524/Set32",
+      "20250519/Set4",
+      "20250523/Set18",
+      "20250526/Set4",
+      "20250523/Set19",
+      "20250523/Set7",
+      "20250520/Set28",
+      "20250519/Set8",
+      "20250520/Set19",
+      "20250526/Set9",
+      "20250526/Set22",
+      "20250512/Set25",
+      "20250519/Set7",
+      "20250517/Set27",
+      "20250524/Set8",
+      "20250517/Set17",
+      "20250524/Set18",
+      "20250526/Set25",
+      "20250512/Set7",
+      "20250521/Set25",
+      "20250524/Set10",
+      "20250515/Set23",
+      "20250523/Set22",
+      "20250515/Set9",
+      "20250516/Set17",
+      "20250517/Set22",
+      "20250517/Set26",
+      "20250519/Set25",
+      "20250512/Set4",
+      "20250516/Set1",
+      "20250524/Set22"
+    ],
+    "seed": 42,
+    "ground_truth_min_pixels": 800,
+    "mask_iou_threshold": 0.5
+  },
+  "development": {
+    "initial": {
+      "config": {
+        "predicted": 34,
+        "actual": 138,
+        "correct": 19,
+        "localized": 22,
+        "precision": 0.5588235294117647,
+        "recall": 0.13768115942028986,
+        "f1": 0.22093023255813954,
+        "localization_recall": 0.15942028985507245
+      },
+      "config.recall": {
+        "predicted": 9,
+        "actual": 138,
+        "correct": 7,
+        "localized": 9,
+        "precision": 0.7777777777777778,
+        "recall": 0.050724637681159424,
+        "f1": 0.09523809523809525,
+        "localization_recall": 0.06521739130434782
+      }
+    },
+    "multiprompt": {
+      "config.multiprompt": {
+        "predicted": 253,
+        "actual": 138,
+        "correct": 107,
+        "localized": 131,
+        "precision": 0.42292490118577075,
+        "recall": 0.7753623188405797,
+        "f1": 0.5473145780051151,
+        "localization_recall": 0.9492753623188406
+      }
+    },
+    "thresholds": {
+      "config.balanced": {
+        "predicted": 204,
+        "actual": 138,
+        "correct": 106,
+        "localized": 129,
+        "precision": 0.5196078431372549,
+        "recall": 0.7681159420289855,
+        "f1": 0.6198830409356725,
+        "localization_recall": 0.9347826086956522
+      },
+      "config.precise": {
+        "predicted": 165,
+        "actual": 138,
+        "correct": 100,
+        "localized": 122,
+        "precision": 0.6060606060606061,
+        "recall": 0.7246376811594203,
+        "f1": 0.6600660066006601,
+        "localization_recall": 0.8840579710144928
+      }
+    }
+  },
+  "plates": {
+    "config": [
+      {
+        "plate_id": "20250526/Set20",
+        "stamp": "20250526_155321",
+        "predicted": 3,
+        "actual": 10,
+        "correct": 1,
+        "localized": 2,
+        "inference_seconds": 2.0280899000063073
+      },
+      {
+        "plate_id": "20250520/Set7",
+        "stamp": "20250520_150541",
+        "predicted": 4,
+        "actual": 10,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.3743208999803755
+      },
+      {
+        "plate_id": "20250516/Set27",
+        "stamp": "20250516_164402",
+        "predicted": 3,
+        "actual": 11,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.1182248999830335
+      },
+      {
+        "plate_id": "20250523/Set20",
+        "stamp": "20250523_155300",
+        "predicted": 3,
+        "actual": 11,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.1999412000004668
+      },
+      {
+        "plate_id": "20250521/Set4",
+        "stamp": "20250521_151347",
+        "predicted": 4,
+        "actual": 13,
+        "correct": 3,
+        "localized": 4,
+        "inference_seconds": 1.157752300001448
+      },
+      {
+        "plate_id": "20250524/Set32",
+        "stamp": "20250524_164446",
+        "predicted": 1,
+        "actual": 12,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.2485911000112537
+      },
+      {
+        "plate_id": "20250519/Set4",
+        "stamp": "20250519_152034",
+        "predicted": 1,
+        "actual": 12,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.1424111000087578
+      },
+      {
+        "plate_id": "20250523/Set18",
+        "stamp": "20250523_154846",
+        "predicted": 3,
+        "actual": 11,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.2286676999938209
+      },
+      {
+        "plate_id": "20250526/Set4",
+        "stamp": "20250526_145310",
+        "predicted": 1,
+        "actual": 12,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.0890551999909803
+      },
+      {
+        "plate_id": "20250523/Set19",
+        "stamp": "20250523_155119",
+        "predicted": 3,
+        "actual": 11,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.196100800007116
+      },
+      {
+        "plate_id": "20250523/Set7",
+        "stamp": "20250523_152430",
+        "predicted": 3,
+        "actual": 11,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.1264214999973774
+      },
+      {
+        "plate_id": "20250520/Set28",
+        "stamp": "20250520_160410",
+        "predicted": 3,
+        "actual": 11,
+        "correct": 3,
+        "localized": 3,
+        "inference_seconds": 1.0952548999921419
+      },
+      {
+        "plate_id": "20250519/Set8",
+        "stamp": "20250519_153312",
+        "predicted": 5,
+        "actual": 12,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.2382160999986809
+      },
+      {
+        "plate_id": "20250520/Set19",
+        "stamp": "20250520_154225",
+        "predicted": 4,
+        "actual": 11,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.1673184999963269
+      },
+      {
+        "plate_id": "20250526/Set9",
+        "stamp": "20250526_151111",
+        "predicted": 5,
+        "actual": 11,
+        "correct": 2,
+        "localized": 4,
+        "inference_seconds": 1.2046193999995012
+      },
+      {
+        "plate_id": "20250526/Set22",
+        "stamp": "20250526_160420",
+        "predicted": 1,
+        "actual": 11,
+        "correct": 0,
+        "localized": 1,
+        "inference_seconds": 1.1321675000071991
+      },
+      {
+        "plate_id": "20250512/Set25",
+        "stamp": "20250512_163527",
+        "predicted": 2,
+        "actual": 12,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.182004100002814
+      },
+      {
+        "plate_id": "20250519/Set7",
+        "stamp": "20250519_152912",
+        "predicted": 2,
+        "actual": 12,
+        "correct": 0,
+        "localized": 2,
+        "inference_seconds": 1.1425165999971796
+      },
+      {
+        "plate_id": "20250517/Set27",
+        "stamp": "20250517_162824",
+        "predicted": 2,
+        "actual": 10,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.2688111999887042
+      },
+      {
+        "plate_id": "20250524/Set8",
+        "stamp": "20250524_151906",
+        "predicted": 2,
+        "actual": 12,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.1646518999768887
+      },
+      {
+        "plate_id": "20250517/Set17",
+        "stamp": "20250517_154808",
+        "predicted": 2,
+        "actual": 10,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.1397655000037048
+      },
+      {
+        "plate_id": "20250524/Set18",
+        "stamp": "20250524_155015",
+        "predicted": 4,
+        "actual": 11,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.1756175000045914
+      },
+      {
+        "plate_id": "20250526/Set25",
+        "stamp": "20250526_161540",
+        "predicted": 2,
+        "actual": 12,
+        "correct": 0,
+        "localized": 2,
+        "inference_seconds": 1.108776500012027
+      },
+      {
+        "plate_id": "20250512/Set7",
+        "stamp": "20250512_154213",
+        "predicted": 6,
+        "actual": 11,
+        "correct": 2,
+        "localized": 3,
+        "inference_seconds": 1.2953514000109863
+      },
+      {
+        "plate_id": "20250521/Set25",
+        "stamp": "20250521_163828",
+        "predicted": 3,
+        "actual": 14,
+        "correct": 2,
+        "localized": 3,
+        "inference_seconds": 1.2010161000071093
+      },
+      {
+        "plate_id": "20250524/Set10",
+        "stamp": "20250524_152402",
+        "predicted": 1,
+        "actual": 11,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.1122853999841027
+      },
+      {
+        "plate_id": "20250515/Set23",
+        "stamp": "20250515_164539",
+        "predicted": 1,
+        "actual": 12,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.1853235000162385
+      },
+      {
+        "plate_id": "20250523/Set22",
+        "stamp": "20250523_155742",
+        "predicted": 4,
+        "actual": 11,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.153299400000833
+      },
+      {
+        "plate_id": "20250515/Set9",
+        "stamp": "20250515_155711",
+        "predicted": 4,
+        "actual": 12,
+        "correct": 3,
+        "localized": 3,
+        "inference_seconds": 1.124551100016106
+      },
+      {
+        "plate_id": "20250516/Set17",
+        "stamp": "20250516_160518",
+        "predicted": 2,
+        "actual": 11,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.1612752999935765
+      },
+      {
+        "plate_id": "20250517/Set22",
+        "stamp": "20250517_161552",
+        "predicted": 2,
+        "actual": 10,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.1147017999901436
+      },
+      {
+        "plate_id": "20250517/Set26",
+        "stamp": "20250517_162623",
+        "predicted": 4,
+        "actual": 10,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.2366503999801353
+      },
+      {
+        "plate_id": "20250519/Set25",
+        "stamp": "20250519_163458",
+        "predicted": 2,
+        "actual": 11,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.2396284000133164
+      },
+      {
+        "plate_id": "20250512/Set4",
+        "stamp": "20250512_153134",
+        "predicted": 4,
+        "actual": 12,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.2478113000106532
+      },
+      {
+        "plate_id": "20250516/Set1",
+        "stamp": "20250516_145934",
+        "predicted": 2,
+        "actual": 11,
+        "correct": 1,
+        "localized": 1,
+        "inference_seconds": 1.0722830999875441
+      },
+      {
+        "plate_id": "20250524/Set22",
+        "stamp": "20250524_162206",
+        "predicted": 2,
+        "actual": 12,
+        "correct": 2,
+        "localized": 2,
+        "inference_seconds": 1.139060999994399
+      }
+    ],
+    "config.precise": [
+      {
+        "plate_id": "20250526/Set20",
+        "stamp": "20250526_155321",
+        "predicted": 14,
+        "actual": 10,
+        "correct": 5,
+        "localized": 7,
+        "inference_seconds": 2.4390314999909606
+      },
+      {
+        "plate_id": "20250520/Set7",
+        "stamp": "20250520_150541",
+        "predicted": 15,
+        "actual": 10,
+        "correct": 10,
+        "localized": 10,
+        "inference_seconds": 2.4973888999957126
+      },
+      {
+        "plate_id": "20250516/Set27",
+        "stamp": "20250516_164402",
+        "predicted": 15,
+        "actual": 11,
+        "correct": 6,
+        "localized": 9,
+        "inference_seconds": 2.4275370000104886
+      },
+      {
+        "plate_id": "20250523/Set20",
+        "stamp": "20250523_155300",
+        "predicted": 16,
+        "actual": 11,
+        "correct": 5,
+        "localized": 10,
+        "inference_seconds": 2.511137099994812
+      },
+      {
+        "plate_id": "20250521/Set4",
+        "stamp": "20250521_151347",
+        "predicted": 12,
+        "actual": 13,
+        "correct": 9,
+        "localized": 12,
+        "inference_seconds": 2.464788300014334
+      },
+      {
+        "plate_id": "20250524/Set32",
+        "stamp": "20250524_164446",
+        "predicted": 13,
+        "actual": 12,
+        "correct": 7,
+        "localized": 12,
+        "inference_seconds": 2.423731700022472
+      },
+      {
+        "plate_id": "20250519/Set4",
+        "stamp": "20250519_152034",
+        "predicted": 10,
+        "actual": 12,
+        "correct": 8,
+        "localized": 10,
+        "inference_seconds": 2.4079927999991924
+      },
+      {
+        "plate_id": "20250523/Set18",
+        "stamp": "20250523_154846",
+        "predicted": 14,
+        "actual": 11,
+        "correct": 3,
+        "localized": 10,
+        "inference_seconds": 2.493125599983614
+      },
+      {
+        "plate_id": "20250526/Set4",
+        "stamp": "20250526_145310",
+        "predicted": 11,
+        "actual": 12,
+        "correct": 9,
+        "localized": 11,
+        "inference_seconds": 2.378729599993676
+      },
+      {
+        "plate_id": "20250523/Set19",
+        "stamp": "20250523_155119",
+        "predicted": 16,
+        "actual": 11,
+        "correct": 4,
+        "localized": 10,
+        "inference_seconds": 2.6207271000021137
+      },
+      {
+        "plate_id": "20250523/Set7",
+        "stamp": "20250523_152430",
+        "predicted": 16,
+        "actual": 11,
+        "correct": 5,
+        "localized": 10,
+        "inference_seconds": 2.5256868999858852
+      },
+      {
+        "plate_id": "20250520/Set28",
+        "stamp": "20250520_160410",
+        "predicted": 13,
+        "actual": 11,
+        "correct": 10,
+        "localized": 10,
+        "inference_seconds": 2.4460216999868862
+      },
+      {
+        "plate_id": "20250519/Set8",
+        "stamp": "20250519_153312",
+        "predicted": 11,
+        "actual": 12,
+        "correct": 9,
+        "localized": 9,
+        "inference_seconds": 2.4220583999995142
+      },
+      {
+        "plate_id": "20250520/Set19",
+        "stamp": "20250520_154225",
+        "predicted": 13,
+        "actual": 11,
+        "correct": 7,
+        "localized": 10,
+        "inference_seconds": 2.3927742000087164
+      },
+      {
+        "plate_id": "20250526/Set9",
+        "stamp": "20250526_151111",
+        "predicted": 12,
+        "actual": 11,
+        "correct": 6,
+        "localized": 10,
+        "inference_seconds": 2.322955199982971
+      },
+      {
+        "plate_id": "20250526/Set22",
+        "stamp": "20250526_160420",
+        "predicted": 10,
+        "actual": 11,
+        "correct": 4,
+        "localized": 8,
+        "inference_seconds": 2.44448099998408
+      },
+      {
+        "plate_id": "20250512/Set25",
+        "stamp": "20250512_163527",
+        "predicted": 13,
+        "actual": 12,
+        "correct": 10,
+        "localized": 10,
+        "inference_seconds": 2.471936900023138
+      },
+      {
+        "plate_id": "20250519/Set7",
+        "stamp": "20250519_152912",
+        "predicted": 11,
+        "actual": 12,
+        "correct": 5,
+        "localized": 8,
+        "inference_seconds": 2.461753099982161
+      },
+      {
+        "plate_id": "20250517/Set27",
+        "stamp": "20250517_162824",
+        "predicted": 13,
+        "actual": 10,
+        "correct": 10,
+        "localized": 10,
+        "inference_seconds": 2.456307500018738
+      },
+      {
+        "plate_id": "20250524/Set8",
+        "stamp": "20250524_151906",
+        "predicted": 13,
+        "actual": 12,
+        "correct": 10,
+        "localized": 11,
+        "inference_seconds": 2.415458999981638
+      },
+      {
+        "plate_id": "20250517/Set17",
+        "stamp": "20250517_154808",
+        "predicted": 13,
+        "actual": 10,
+        "correct": 10,
+        "localized": 10,
+        "inference_seconds": 2.4164209000009578
+      },
+      {
+        "plate_id": "20250524/Set18",
+        "stamp": "20250524_155015",
+        "predicted": 13,
+        "actual": 11,
+        "correct": 6,
+        "localized": 9,
+        "inference_seconds": 2.3535994999983814
+      },
+      {
+        "plate_id": "20250526/Set25",
+        "stamp": "20250526_161540",
+        "predicted": 11,
+        "actual": 12,
+        "correct": 6,
+        "localized": 11,
+        "inference_seconds": 2.2659178000176325
+      },
+      {
+        "plate_id": "20250512/Set7",
+        "stamp": "20250512_154213",
+        "predicted": 16,
+        "actual": 11,
+        "correct": 10,
+        "localized": 11,
+        "inference_seconds": 2.5773316000122577
+      },
+      {
+        "plate_id": "20250521/Set25",
+        "stamp": "20250521_163828",
+        "predicted": 11,
+        "actual": 14,
+        "correct": 9,
+        "localized": 11,
+        "inference_seconds": 2.4279110000061337
+      },
+      {
+        "plate_id": "20250524/Set10",
+        "stamp": "20250524_152402",
+        "predicted": 12,
+        "actual": 11,
+        "correct": 6,
+        "localized": 7,
+        "inference_seconds": 2.6862641999905463
+      },
+      {
+        "plate_id": "20250515/Set23",
+        "stamp": "20250515_164539",
+        "predicted": 19,
+        "actual": 12,
+        "correct": 9,
+        "localized": 11,
+        "inference_seconds": 2.6311639999912586
+      },
+      {
+        "plate_id": "20250523/Set22",
+        "stamp": "20250523_155742",
+        "predicted": 14,
+        "actual": 11,
+        "correct": 6,
+        "localized": 10,
+        "inference_seconds": 2.3182672999973875
+      },
+      {
+        "plate_id": "20250515/Set9",
+        "stamp": "20250515_155711",
+        "predicted": 14,
+        "actual": 12,
+        "correct": 8,
+        "localized": 8,
+        "inference_seconds": 2.375358299992513
+      },
+      {
+        "plate_id": "20250516/Set17",
+        "stamp": "20250516_160518",
+        "predicted": 11,
+        "actual": 11,
+        "correct": 6,
+        "localized": 10,
+        "inference_seconds": 2.505185599991819
+      },
+      {
+        "plate_id": "20250517/Set22",
+        "stamp": "20250517_161552",
+        "predicted": 14,
+        "actual": 10,
+        "correct": 8,
+        "localized": 9,
+        "inference_seconds": 2.4299887999950442
+      },
+      {
+        "plate_id": "20250517/Set26",
+        "stamp": "20250517_162623",
+        "predicted": 13,
+        "actual": 10,
+        "correct": 8,
+        "localized": 9,
+        "inference_seconds": 2.369172599981539
+      },
+      {
+        "plate_id": "20250519/Set25",
+        "stamp": "20250519_163458",
+        "predicted": 12,
+        "actual": 11,
+        "correct": 5,
+        "localized": 6,
+        "inference_seconds": 2.41205600000103
+      },
+      {
+        "plate_id": "20250512/Set4",
+        "stamp": "20250512_153134",
+        "predicted": 19,
+        "actual": 12,
+        "correct": 11,
+        "localized": 11,
+        "inference_seconds": 2.5599655999976676
+      },
+      {
+        "plate_id": "20250516/Set1",
+        "stamp": "20250516_145934",
+        "predicted": 11,
+        "actual": 11,
+        "correct": 5,
+        "localized": 9,
+        "inference_seconds": 2.4233229999954347
+      },
+      {
+        "plate_id": "20250524/Set22",
+        "stamp": "20250524_162206",
+        "predicted": 13,
+        "actual": 12,
+        "correct": 10,
+        "localized": 12,
+        "inference_seconds": 2.3036261000088416
+      }
+    ]
+  },
+  "provenance": {
+    "config": {
+      "prototype_sha256": "484f6eef3a7c678562f071597120dcf63e231797683e443eda51e270e178eff8",
+      "prototype_source": "WED train (must be built separately)",
+      "configuration": "config.yaml"
+    },
+    "config.precise": {
+      "prototype_sha256": "484f6eef3a7c678562f071597120dcf63e231797683e443eda51e270e178eff8",
+      "prototype_source": "WED train (must be built separately)",
+      "configuration": "config.precise.yaml"
+    }
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "transformers": "5.17.0"
+  }
+}

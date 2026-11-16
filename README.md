@@ -1,5 +1,28 @@
 # Thali Dish, Weight & Nutrition Estimation Pipeline
 
+## Latest measured results (17 November 2026)
+
+The default uses separate bowl/food localization prompts and **3,809 diverse
+training crops from 183 plates**, with nine-neighbour DINOv2/kNN recognition.
+On the same **36-plate WED test subset (407 dishes)** used for earlier reporting:
+
+| Metric | Original pipeline | Previous default | New default |
+|---|---:|---:|---:|
+| Precision | 54.0% | 55.6% | **66.1%** |
+| Recall | 13.3% | 65.1% | **77.1%** |
+| F1 | 21.3% | 60.0% | **71.2%** |
+| Correctly named and segmented dishes | 54 | 265 | **314** |
+
+A correct result requires the right dish name and mask IoU >= 0.50. Selection
+used 12 development plates. The latest change was also verified on **36 newly
+reserved plates (401 dishes)** excluded from both prototype banks: F1 increased
+from **63.4% to 71.7%**, precision from 59.0% to 66.8%, and recall from 68.6% to
+77.3%. Inference takes approximately 2.6 seconds/image on the RTX 4050 Laptop GPU.
+The table above is a repeat evaluation; the additional reserved plates provide
+a fresh check. Weight and calorie accuracy remain unvalidated.
+See the [latest evaluation report](docs/results/evaluation-round2-2026-11-17.md)
+and [measurements](docs/results/evaluation-round2-2026-11-17.json).
+
 ```
 image ─► GroundedSAM2 ─► food segments ─► encoder + kNN prototypes ─► dish label
              │                  │                                         │
@@ -11,23 +34,27 @@ image ─► GroundedSAM2 ─► food segments ─► encoder + kNN prototypes �
 
 | Stage | File | Status |
 |---|---|---|
-| 1. Segmentation (GroundingDINO boxes → SAM2 masks) | `thali/segmentation.py` | Pretrained, works now |
-| 2. Matching (DINOv2 embeddings → kNN over prototypes) | `thali/matching.py` | Pretrained encoder; needs a few labelled crops per dish |
-| 2b. Colour/texture-aware ViT | `thali/ct_vit.py` | Architecture only — train when the dataset is ready, then swap in for `FeatureEncoder` |
+| 1. Segmentation (GroundingDINO boxes → SAM2 masks) | `thali/segmentation.py` | Separate localization prompts, box NMS and duplicate-mask filtering |
+| 2. Matching (DINOv2 embeddings → kNN over prototypes) | `thali/matching.py` | Pretrained encoder; 3,809 reference crops, 41 dishes, nine-neighbour voting |
+| 2b. Colour/texture-aware ViT | `thali/ct_vit.py` | Architecture implemented; not trained or used for the reported results |
 | 3. Weight estimation | `thali/estimation.py` | **Placeholder**: area × depth × density, plate used as scale. Replace with the learned network |
 | 4. Calorie lookup | `data/dish_table.csv` | **Approximate values** — verify against IFCT 2017 and the mess recipes |
 
-Until `data/prototypes.npz` exists, dish names come from GroundingDINO's matched prompt word.
+The new default requires `data/prototypes_round2.npz`. The original
+`config.baseline.yaml` can run without prototypes, using detector prompt labels.
 
-## Setup (Windows, RTX 3050 6 GB)
+## Setup (Windows and CUDA)
 
-Keep the virtual environment **outside OneDrive** so it isn't synced:
+Keep the repository and virtual environment outside OneDrive. The measured runs
+used an RTX 4050 Laptop GPU, PyTorch 2.6.0+cu124, torchvision 0.21.0+cu124,
+and transformers 5.17.0. The following creates a project-local environment:
 
 ```powershell
-python -m venv C:\venvs\thali
-C:\venvs\thali\Scripts\activate
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+$env:SAM2_BUILD_CUDA="0"
+python -m pip install -r requirements.txt
 python -c "import torch; print(torch.cuda.is_available())"   # should print True
 ```
 
@@ -35,17 +62,41 @@ python -c "import torch; print(torch.cuda.is_available())"   # should print True
 that's fine — it only affects mask post-processing; set `$env:SAM2_BUILD_CUDA=0` before installing to skip it.
 First run downloads model weights (~1 GB) from Hugging Face.
 
-## Usage
+## Rebuild prototypes and run
+
+Model caches, datasets, reference crops, and generated prototype archives are
+excluded from Git. A fresh clone must build `data/prototypes_round2.npz` before
+using the default configuration. Obtain the WED dataset separately and place it
+under `data/datasets/WED/`, with `train/`, `test/`, `index_map.json`, and
+`all_food_data.json`. See `thali/thali_data.py` for its expected folder layout.
+
+Build the measured reference bank using training images only, excluding every
+view of the additional reserved evaluation plates:
+
+```powershell
+python make_crops_from_masks.py --wed data/datasets/WED --split train --out data/ds_crops_round2 --per-class 100 --diverse --exclude-plates docs/results/round2-fresh-plates.json
+python build_prototypes.py --src data/ds_crops_round2 --out data/prototypes_round2.npz
+python run_pipeline.py --image path/to/thali.jpg
+```
+
+Use a fresh crop output folder if changing the sampling/exclusion settings.
+The builder validates the crop manifest and saves the source plate IDs beside
+the prototype archive. The default labels match WED names; the small nutrition
+table does not cover every WED dish, so some nutrition fields remain unknown.
+
+For your own labelled images, this manual workflow is also available. It builds
+a custom reference bank and does not reproduce the reported dataset scores:
 
 ```powershell
 # 1. Put a few thali photos in data/samples/ and run the pipeline
-python run_pipeline.py --image data/samples --save-crops
+python run_pipeline.py --image data/samples --config config.baseline.yaml --save-crops
 
 # 2. Sort outputs/crops/*.png into data/prototypes/<dish>/ (folder names = dish names in dish_table.csv)
-python build_prototypes.py
+python build_prototypes.py --src data/prototypes --out data/prototypes_custom.npz
 
-# 3. Run again - labels now come from kNN matching
-python run_pipeline.py --image data/samples
+# 3. Copy config.yaml to a custom config and set classifier.prototypes to
+#    data/prototypes_custom.npz, then run using that config
+python run_pipeline.py --image data/samples --config config.custom.yaml
 
 # Check the colour/texture ViT and its training memory on your GPU
 python check_ct_vit.py --pretrained --batch 16
@@ -53,7 +104,47 @@ python check_ct_vit.py --pretrained --batch 16
 
 Outputs per image in `outputs/`: `<name>_result.png` (masks + labels + grams + kcal) and `<name>_result.json`.
 
-## First results (baseline, 26 Oct 2026)
+## Reproduce evaluation and run tests
+
+To compare with the previous configuration, first regenerate its reference bank
+in a separate folder (25 sequential training crops per class):
+
+```powershell
+python make_crops_from_masks.py --wed data/datasets/WED --split train --out data/ds_crops --per-class 25
+python build_prototypes.py --src data/ds_crops --config config.baseline.yaml --out data/prototypes.npz
+
+# Previously reported 36-plate subset of the WED test directory
+python evaluate_pipeline.py --partition test --configs config.round1.yaml config.yaml --out outputs/current_comparison
+
+# Additional reserved 36 plates, excluded from both prototype banks
+python evaluate_pipeline.py --partition test --split train --plates docs/results/round2-fresh-plates.json --configs config.round1.yaml config.yaml --out outputs/fresh_comparison
+
+python -m pip install -r requirements-dev.txt
+python -m pytest tests -q
+```
+
+Evaluation saves summaries, predictions, masks, annotated images, split manifests,
+and prototype hashes. Source manifests are required for reserved-plate evaluation;
+any prototype/evaluation plate overlap is rejected. Tune only on development
+plates. `tune_recognition.py` accepts a complete development cache generated with
+`evaluate_pipeline.py --cache-features`, and writes `config.round2.yaml` without
+changing the default configuration automatically.
+
+Configuration snapshots are retained for reproducibility:
+
+| Configuration | Purpose |
+|---|---|
+| `config.baseline.yaml` | Original dish-name prompt and detector thresholds |
+| `config.recall.yaml` | Rejected generic-prompt/plate-containment experiment |
+| `config.multiprompt.yaml`, `config.balanced.yaml` | Development threshold experiments |
+| `config.precise.yaml`, `config.round1.yaml` | Previous five-neighbour default |
+| `config.round2.yaml`, `config.yaml` | Selected diverse-prototype, nine-neighbour configuration |
+
+## Historical first results (baseline, 26 Oct 2026)
+
+This section records the original experiment and its diagnosis. Its proposed
+fixes precede the measured changes described above; its settings are not the
+current defaults.
 
 We ran the full pipeline once on 12 sample thali photos from Wikimedia Commons, using the default settings.
 The goal was to check that every stage connects end to end, not to measure accuracy.
@@ -143,11 +234,40 @@ page for author and licence. Result images are annotated derivatives.
 
 ## Tuning
 
-All settings are in `config.yaml`: the GroundingDINO prompt (add your mess's dish names), detection
+### Recall experiment (17 November 2026)
+
+`config.recall.yaml` is an experimental alternative to the original configuration.
+It uses generic food prompts, a 0.25 box threshold, and requires at least 80% of
+each candidate box to lie inside the detected plate. When no plate is detected,
+the containment filter is skipped. It requires dish prototypes because generic
+detector labels cannot identify individual dishes. This first revision was
+rejected: development recall fell from 13.8% to 5.1%. It is retained for
+reproducing that experiment; the current default uses separate prompts instead.
+
+Build prototypes using training data only, then compare both configurations on
+the same held-out images:
+
+```powershell
+python make_crops_from_masks.py --wed data/datasets/WED --split train --out data/ds_crops --per-class 25
+python build_prototypes.py --src data/ds_crops --config config.baseline.yaml --out data/prototypes.npz
+python run_pipeline.py --image data/eval_images --config config.baseline.yaml --out outputs/baseline
+python run_pipeline.py --image data/eval_images --config config.recall.yaml --out outputs/recall
+```
+
+Populate `data/eval_images` with held-out photos first. Report precision and recall
+with the same ground-truth matching rule for both runs; detection counts alone
+are not evidence of improved accuracy. Tune on validation plates and reserve test
+plates for the final comparison.
+
+The training loop now includes the final partial accumulation group and the last
+small batch, with a scheduler step count that includes these updates. Existing
+checkpoints are unchanged; this correction applies to future training runs.
+
+All settings are in `config.yaml`: separate GroundingDINO localization prompts, detection
 thresholds, the real plate diameter (measure it — it sets the pixel→cm scale), and the kNN `k` /
 `min_similarity`.
 
-## When the dataset arrives
+## Remaining training work
 
 1. Train `ColourTextureViT` on labelled crops (classification + embedding loss); wrap it with the
    `FeatureEncoder` interface (list of PIL crops → normalised embeddings).
