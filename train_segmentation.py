@@ -11,6 +11,7 @@ Fits a 6 GB GPU with SegFormer-B0 at 512 px, batch 2, grad-accum 4 (effective ba
 Saves the best-mIoU checkpoint + processor to checkpoints/segformer_itd/.
 """
 import argparse
+import math
 import os
 
 import numpy as np
@@ -60,6 +61,8 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", default="checkpoints/segformer_itd")
     args = ap.parse_args()
+    if args.accum < 1 or args.batch < 1 or args.epochs < 1:
+        ap.error("--accum, --batch and --epochs must be positive")
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     os.makedirs(args.out, exist_ok=True)
@@ -75,8 +78,11 @@ def main():
 
     train_ds = ITDSegDataset(args.itd, train_stamps, processor, augment=True)
     val_ds = ITDSegDataset(args.itd, val_stamps, processor, augment=False)
-    train_ld = DataLoader(train_ds, batch_size=args.batch, shuffle=True, num_workers=args.workers, pin_memory=True, drop_last=True)
+    train_ld = DataLoader(train_ds, batch_size=args.batch, shuffle=True, num_workers=args.workers, pin_memory=True, drop_last=False)
     val_ld = DataLoader(val_ds, batch_size=args.batch, shuffle=False, num_workers=args.workers, pin_memory=True)
+
+    if not len(train_ld) or not len(val_ld):
+        raise ValueError("Training and validation splits must both contain images")
 
     model = SegformerForSemanticSegmentation.from_pretrained(
         args.backbone, num_labels=num_labels,
@@ -86,7 +92,7 @@ def main():
     ).to(device)
 
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
-    total_steps = (len(train_ld) // args.accum) * args.epochs
+    total_steps = math.ceil(len(train_ld) / args.accum) * args.epochs
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=max(total_steps, 1), pct_start=0.1)
 
     best = -1.0
@@ -98,10 +104,12 @@ def main():
             pv = batch["pixel_values"].to(device)
             labels = batch["labels"].to(device)
             with torch.autocast("cuda", dtype=torch.bfloat16, enabled=device == "cuda"):
-                loss = model(pixel_values=pv, labels=labels).loss / args.accum
+                group_start = ((step - 1) // args.accum) * args.accum
+                group_size = min(args.accum, len(train_ld) - group_start)
+                loss = model(pixel_values=pv, labels=labels).loss / group_size
             loss.backward()
-            running += loss.item() * args.accum
-            if step % args.accum == 0:
+            running += loss.item() * group_size
+            if step % args.accum == 0 or step == len(train_ld):
                 opt.step(); sched.step(); opt.zero_grad()
             if step % (args.accum * 25) == 0:
                 print(f"  epoch {epoch} step {step}/{len(train_ld)} loss {running/step:.3f}")
