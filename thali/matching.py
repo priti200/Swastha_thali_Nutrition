@@ -1,8 +1,8 @@
 """Stage 2 - Matching: encode each food crop, then kNN against labelled dish prototypes.
 
-The encoder is a pretrained backbone for now (DINOv2). Once the colour/texture-aware ViT
-(thali/ct_vit.py) is trained, it replaces FeatureEncoder with the same interface:
-list of PIL crops in, L2-normalised (N, D) embeddings out.
+FeatureEncoder provides the DINOv2 baseline. The optional colour/texture mode uses
+ColourTextureEncoder in ct_recognition.py with the same embedding interface,
+plus direct predictions from its jointly trained classification head.
 """
 from collections import defaultdict
 from pathlib import Path
@@ -62,3 +62,29 @@ class PrototypeKNN:
             label = max(votes, key=votes.get)
             preds.append((label, votes[label] / sum(votes.values())))
         return preds
+
+
+class LinearEmbeddingClassifier:
+    def __init__(self, weights: np.ndarray, bias: np.ndarray, labels: list[str]):
+        if weights.ndim != 2 or bias.shape != (weights.shape[0],) or len(labels) != weights.shape[0]:
+            raise ValueError("Classifier weights, bias, and labels have incompatible shapes.")
+        if not np.isfinite(weights).all() or not np.isfinite(bias).all():
+            raise ValueError("Classifier parameters must be finite.")
+        self.weights = weights.astype(np.float32, copy=False)
+        self.bias = bias.astype(np.float32, copy=False)
+        self.labels = labels
+
+    @classmethod
+    def load(cls, path: Path):
+        data = np.load(path, allow_pickle=False)
+        return cls(data["weights"], data["bias"], data["labels"].tolist())
+
+    def predict(self, feats: np.ndarray) -> list[tuple[str, float]]:
+        if feats.ndim != 2 or feats.shape[1] != self.weights.shape[1]:
+            raise ValueError("Feature dimensions do not match the trained classifier.")
+        logits = feats @ self.weights.T + self.bias
+        logits -= logits.max(axis=1, keepdims=True)
+        probabilities = np.exp(logits)
+        probabilities /= probabilities.sum(axis=1, keepdims=True)
+        indices = probabilities.argmax(axis=1)
+        return [(self.labels[i], float(probabilities[row, i])) for row, i in enumerate(indices)]

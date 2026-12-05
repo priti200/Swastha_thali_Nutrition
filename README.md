@@ -1,30 +1,29 @@
 # Thali Dish, Weight & Nutrition Estimation Pipeline
 
-## Latest measured results (17 November 2026)
+## Latest measured results (28 November 2026)
 
-The default uses separate bowl/food localization prompts and **3,809 diverse
-training crops from 183 plates**, with nine-neighbour DINOv2/kNN recognition.
-On the same **36-plate WED test subset (407 dishes)** used for earlier reporting:
+The default keeps the GroundedSAM2/DINOv2 pipeline and replaces nine-neighbour
+voting with a trained linear head over the same **3,809 diverse WED training
+embeddings from 183 plates**. On the same **36-plate WED test subset (407 dishes)**
+used in earlier reports:
 
-| Metric | Original pipeline | Previous default | New default |
-|---|---:|---:|---:|
-| Precision | 54.0% | 55.6% | **66.1%** |
-| Recall | 13.3% | 65.1% | **77.1%** |
-| F1 | 21.3% | 60.0% | **71.2%** |
-| Correctly named and segmented dishes | 54 | 265 | **314** |
+| Metric | DINOv2/kNN | DINOv2 + linear head |
+|---|---:|---:|
+| Precision | 66.0% | **69.4%** |
+| Recall | 78.4% | **82.3%** |
+| F1 | 71.7% | **75.3%** |
+| Correctly named and segmented dishes | 319 | **335** |
+| Localization recall | 88.0% | 88.0% |
 
-A correct result requires the right dish name and mask IoU >= 0.50. Selection
-used 12 development plates. The latest change was also verified on **36 newly
-reserved plates (401 dishes)** excluded from both prototype banks: F1 increased
-from **63.4% to 71.7%**, precision from 59.0% to 66.8%, and recall from 68.6% to
-77.3%. Inference takes approximately 2.6 seconds/image on the RTX 4050 Laptop GPU.
-The table above is a repeat evaluation; the additional reserved plates provide
-a fresh check. Weight and calorie accuracy remain unvalidated.
-See the [latest evaluation report](docs/results/evaluation-round2-2026-11-17.md)
-and [measurements](docs/results/evaluation-round2-2026-11-17.json).
+The head added 16 correctly named and segmented dishes; localization was
+unchanged. On the 12 development plates, F1 improved from **74.3% to 78.4%**.
+The 36-plate result reuses an already reported test subset, so it is a repeat
+comparison, not a fresh independent holdout. Weight and calorie accuracy remain
+unvalidated. See the [linear-head evaluation](docs/results/evaluation-linear-2026-11-28.md)
+and [round-two report](docs/results/evaluation-round2-2026-11-17.md).
 
 ```
-image ─► GroundedSAM2 ─► food segments ─► encoder + kNN prototypes ─► dish label
+image ─► GroundedSAM2 ─► food segments ─► DINOv2 + linear head ─► dish label
              │                  │                                         │
              └── plate box ─────┴──────────► weight estimator ◄───────────┘
                                                     │ grams
@@ -35,13 +34,15 @@ image ─► GroundedSAM2 ─► food segments ─► encoder + kNN prototypes �
 | Stage | File | Status |
 |---|---|---|
 | 1. Segmentation (GroundingDINO boxes → SAM2 masks) | `thali/segmentation.py` | Separate localization prompts, box NMS and duplicate-mask filtering |
-| 2. Matching (DINOv2 embeddings → kNN over prototypes) | `thali/matching.py` | Pretrained encoder; 3,809 reference crops, 41 dishes, nine-neighbour voting |
-| 2b. Colour/texture-aware ViT | `thali/ct_vit.py` | Architecture implemented; not trained or used for the reported results |
+| 2. Matching (DINOv2 embeddings → linear classifier) | `thali/matching.py` | Pretrained encoder; trained linear head over 3,809 WED crops, 41 dishes |
+| 2b. Colour/texture-aware ViT | `thali/ct_vit.py`, `thali/ct_recognition.py` | Training, checkpoint inference and pipeline integration available via `config.ct_vit.yaml`; the DINOv2 results above do not measure this model |
 | 3. Weight estimation | `thali/estimation.py` | **Placeholder**: area × depth × density, plate used as scale. Replace with the learned network |
-| 4. Calorie lookup | `data/dish_table.csv` | **Approximate values** — verify against IFCT 2017 and the mess recipes |
+| 4. Calories and macros | `thali/nutrition.py`, `data/dish_table.csv` | All 41 labels covered by explicitly labeled reference/category estimates; measured weights and recipe tables supported |
 
-The new default requires `data/prototypes_round2.npz`. The original
-`config.baseline.yaml` can run without prototypes, using detector prompt labels.
+The default uses the tracked `data/recognition_head_round2.npz` and does not need
+the prototype archive at inference time. Rebuild prototypes to retrain the head
+or compare with the retained kNN configuration. The original `config.baseline.yaml`
+can run without prototypes, using detector prompt labels.
 
 ## Setup (Windows and CUDA)
 
@@ -81,8 +82,165 @@ python run_pipeline.py --image path/to/thali.jpg
 
 Use a fresh crop output folder if changing the sampling/exclusion settings.
 The builder validates the crop manifest and saves the source plate IDs beside
-the prototype archive. The default labels match WED names; the small nutrition
-table does not cover every WED dish, so some nutrition fields remain unknown.
+the prototype archive. All 41 WED labels have labeled nutrition references;
+many are category approximations rather than dish-specific recipes. Unrecognized
+dishes retain unknown nutrition values.
+
+## Train and run colour/texture recognition
+
+The colour/texture model uses 15 channels: RGB (3), circular HSV features (4),
+and absolute Gabor responses (8). It trains the ViT backbone, classification head,
+and normalised embedding projection jointly using cross-entropy and supervised
+contrastive loss. Two flipped views per crop provide contrastive positives;
+preprocessing preserves RGB in [0, 1] until the model computes HSV and texture.
+
+Use the documented `data/ds_crops_round2` crops and their `manifest.json`:
+
+```powershell
+python train_ct_vit.py --epochs 20 --batch 8 --out checkpoints/ct_vit
+python run_pipeline.py --image data/samples --config config.ct_vit.yaml --out outputs/ct_vit
+```
+
+Training uses ImageNet-pretrained ViT-Small by default (downloaded if necessary).
+`--batch` counts original crops; the training forward pass contains twice as many
+augmented views. Reduce it if GPU memory is insufficient. `--no-pretrained` is
+available for offline smoke checks. Choose a new `--out` directory for another run
+to avoid overwriting an existing checkpoint, then update `classifier.checkpoint`.
+
+The trainer splits by plate ID, keeps all views together, rejects reserved
+evaluation plates, and checks that validation classes occur in training.
+It writes `split.json`, per-epoch `history.json`, and `best.pt`, selected by
+validation crop accuracy. The checkpoint contains architecture, class labels,
+weights, and training/validation provenance; inference needs no pretrained
+download for this encoder. The pipeline uses the checkpoint's classification
+head directly and reports `label_source: ct_vit`. It also returns trained
+embeddings. DINOv2 prototype banks and linear heads cannot be reused with these
+embeddings; this mode does not load either artifact.
+
+Compare the integrated models on development plates before a frozen test run:
+
+```powershell
+python evaluate_pipeline.py --wed ../datasets/WED --partition dev --configs config.yaml config.ct_vit.yaml --out outputs/ct_comparison
+```
+
+The evaluator checks checkpoint provenance and rejects plates used for either
+training or checkpoint selection. The completed 20-epoch run reached **94.51%
+validation crop accuracy**. On the same 12 full development plates, it scored
+**77.03% F1**, versus **78.38%** for DINOv2 plus its linear head. `config.yaml`
+therefore retains the stronger baseline; use `config.ct_vit.yaml` for the trained
+colour/texture model. See the [training and integration report](docs/results/evaluation-ct-vit-2026-11-30.md).
+
+## Calories, macros and reference estimates
+
+Both recognition configurations calculate portion calories and protein/carbs/fat:
+
+`portion kcal = edible portion grams × kcal per 100 g / 100`
+
+The current table covers all 41 recognition labels: **11 use food reference
+estimates and 30 use broader category estimates**. These are not measurements
+of the mess recipes. For example, `phulka` uses a roti reference, `leaf-dal` uses
+generic dal, and `chutney` uses coconut chutney. The latter can be substantially
+different from another type of chutney. `boondi` assumes plain fried boondi,
+not sweet boondi. Oil, gravy, recipe and edible-portion differences matter.
+
+Each item's JSON includes `weight_source` and `nutrition.status`,
+`nutrition.reference_dish`, and `nutrition.source`. The CLI prints the selected
+reference for category estimates. Image annotations prefix calories with `~`.
+Unknown dishes/nutrients remain `null`; when any item is missing a nutrient,
+the corresponding meal `totals` value is `null`, with `known_totals` and
+`nutrition_coverage` supplied separately. Unknown calories are never counted as
+zero. Empty detection results have zero totals but do not establish an empty plate.
+
+**The default weights remain geometric estimates.** The calorie calculator is
+integrated, but calorie accuracy has not been validated against weighed meals.
+You can recalculate a saved result with measured edible portion weights without
+rerunning the vision models:
+
+```powershell
+python calculate_calories.py --input outputs/ct_vit/thali_01_result.json --weights measured_weights.json --out outputs/ct_vit/thali_01_measured.json
+```
+
+`measured_weights.json` maps zero-based indices in the saved `items` list to
+grams, for example `{"0": 150, "2": 85}`. Unspecified items keep their original
+weights. Calories/macros are refreshed from `data/dish_table.csv`; use `--table`
+to select another table. A measured weight does not make an approximate recipe
+reference exact.
+
+### Replace references with kitchen recipes
+
+`build_recipe_nutrition.py` calculates a cooked dish profile by summing nutrients
+from its edible ingredients, then dividing by the **final measured cooked batch
+weight**. Ingredient quantities must match the state used in the ingredient
+nutrition table (raw or cooked); count oil retained in the meal and exclude
+discarded portions. Water gain/loss is reflected by the final cooked weight.
+
+An illustrative recipe JSON (replace with your actual recipe) is:
+
+```json
+[
+  {
+    "dish": "example-rice-curd",
+    "cooked_weight_g": 200,
+    "ingredients": [
+      {"food": "rice", "grams": 100},
+      {"food": "curd", "grams": 100}
+    ],
+    "source": "Replace with the kitchen recipe and measured yield"
+  }
+]
+```
+
+```powershell
+python build_recipe_nutrition.py --ingredients data/dish_table.csv --recipes recipes.json --out data/kitchen_nutrition.csv
+```
+
+The ingredient CSV uses `dish,kcal_per_100g,protein_g,carbs_g,fat_g`, plus optional
+`source`, `aliases`, `status`, `depth_cm` and `density_g_cm3`. Protein, carbohydrate
+and fat columns are also grams **per 100 g**. A blank nutrient means unknown.
+Aliases are separated by `|`; matching ignores case, spaces, underscores and
+hyphens. Output recipes use `recipe_estimate` status. Set `dish_table` in your
+pipeline configuration to the output CSV, or replace matching rows in a copy of
+the complete reference table to retain other dishes. Nutrition aliases do not
+change the geometric weight estimator's dish priors.
+
+Reference provenance is in each CSV row and the
+[41-dish coverage audit](docs/results/nutrition-coverage-2026-11-30.json).
+Existing generic values are explicitly marked as unverified legacy estimates.
+New references include [SUHRI's per-100g table](https://suhri.in/nutrition/calories-in-indian-foods),
+[USDA's fruit table](https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf),
+the [GovindJee plain-boondi label](https://www.govindjee.store/products/boondi-plain),
+[published chutney composition, Table 8](https://www.phytojournal.com/archives/2018/vol7issue6/PartX/7-5-74-314.pdf),
+and Swastya's [rice-kheer](https://www.swastya.ai/calories/rice-kheer) and
+[bisi-bele-bath](https://www.swastya.ai/calories/bisi-bele-bath) references.
+These sources describe reference foods, not the photographed portions.
+
+## Train the weight estimator
+
+Once the WED dataset is available locally, train the learned weight estimator
+with plate-disjoint train/validation splits:
+
+```powershell
+python train_weight_estimator.py --wed data/datasets/WED --epochs 20 --out checkpoints/weight_resnet18
+```
+
+The script trains a ResNet18 crop-based gram predictor using dish masks and
+`all_food_data.json`. The best checkpoint, validation MAE/RMSE, and reserved
+plate IDs are saved under `checkpoints/weight_resnet18/`. The pipeline continues
+to use the geometric fallback until a learned checkpoint is connected.
+
+## Train the linear recognition head
+
+The default linear head can be retrained from the documented WED training
+prototypes. The trainer checks their provenance and rejects overlap with the
+reserved evaluation plates:
+
+```powershell
+python train_recognition_head.py --prototypes data/prototypes_round2.npz --exclude-plates docs/results/round2-fresh-plates.json
+```
+
+`config.round2.yaml` retains the earlier kNN setup; `config.linear.yaml` is an
+explicit snapshot of the current linear-head setup. Use the held-out test
+partition only for frozen comparisons, not parameter selection.
 
 For your own labelled images, this manual workflow is also available. It builds
 a custom reference bank and does not reproduce the reported dataset scores:
@@ -138,7 +296,8 @@ Configuration snapshots are retained for reproducibility:
 | `config.recall.yaml` | Rejected generic-prompt/plate-containment experiment |
 | `config.multiprompt.yaml`, `config.balanced.yaml` | Development threshold experiments |
 | `config.precise.yaml`, `config.round1.yaml` | Previous five-neighbour default |
-| `config.round2.yaml`, `config.yaml` | Selected diverse-prototype, nine-neighbour configuration |
+| `config.round2.yaml` | Diverse-prototype, nine-neighbour kNN configuration |
+| `config.linear.yaml`, `config.yaml` | DINOv2 linear recognition head; `config.yaml` is the current default |
 
 ## Historical first results (baseline, 26 Oct 2026)
 
@@ -269,8 +428,8 @@ thresholds, the real plate diameter (measure it — it sets the pixel→cm scale
 
 ## Remaining training work
 
-1. Train `ColourTextureViT` on labelled crops (classification + embedding loss); wrap it with the
-   `FeatureEncoder` interface (list of PIL crops → normalised embeddings).
+1. Improve colour/texture recognition on detected crops and run an RGB-only
+   ablation before a final test comparison; training and integration are complete.
 2. Train a weight network with the `GeometricWeightEstimator.__call__` signature
    `(image, segment, label, plate_box) -> grams`, using the weighed-portion labels.
 3. Evaluate: mask IoU (segmentation), top-1 accuracy (dish), MAE in grams and kcal (weight / calories).

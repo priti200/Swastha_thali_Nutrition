@@ -1,4 +1,4 @@
-"""Colour- and texture-aware ViT - architecture only, to be trained once the dataset is ready.
+"""Colour- and texture-aware ViT, trained by train_ct_vit.py.
 
 The RGB input is expanded into extra channels before patch embedding:
     RGB (3, ImageNet-normalised)

@@ -1,13 +1,24 @@
-dish,kcal_per_100g,protein_g,carbs_g,fat_g,depth_cm,density_g_cm3
-roti,297,9.8,46.0,7.5,0.3,0.66
-rice,130,2.7,28.0,0.3,2.5,0.75
-dal,110,6.0,15.0,2.5,2.5,1.00
-curry,120,3.0,10.0,8.0,2.5,1.00
-sabzi,95,2.5,10.0,5.5,1.5,0.80
-curd,61,3.5,4.7,3.3,2.5,1.03
-sambar,65,3.0,9.0,2.0,2.5,1.00
-rasam,30,1.0,5.0,1.0,2.5,1.00
-papad,370,22.0,58.0,3.0,0.1,0.60
-pickle,180,2.0,8.0,16.0,0.5,1.10
-sweet,350,5.0,50.0,15.0,1.5,1.00
-salad,25,1.0,5.0,0.2,1.0,0.50
+dish,kcal_per_100g,protein_g,carbs_g,fat_g,depth_cm,density_g_cm3,aliases,status,source
+roti,297,9.8,46.0,7.5,0.3,0.66,chapati|phulka,category_estimate,Legacy project roti estimate; phulka proxy may differ in added fat; not recipe verified
+rice,130,2.7,28.0,0.3,2.5,0.75,steamed-rice,reference_estimate,Legacy project cooked white rice estimate; not independently verified
+dal,110,6.0,15.0,2.5,2.5,1.00,leaf-dal|masoor-dal|muddha-pappu|non-spicy-dal|tomato-pappu,category_estimate,Legacy generic cooked dal proxy; recipe and tempering oil not measured
+curry,120,3.0,10.0,8.0,2.5,1.00,non-spicy-curry|Bottle-gourd-curry|aloo-curry|channa-brinjal|kofta-curry|mirchi-ka-salan,category_estimate,Legacy generic curry proxy; does not model individual recipes or frying oil
+sabzi,95,2.5,10.0,5.5,1.5,0.80,aloo-capsicum|aloo-fry|beans-curry|beetroot-kobari|beetroot-poriyal|cabbage-dry|dondakaya-fry|kakarakaya-fry,category_estimate,Legacy vegetable preparation proxy; individual ingredients and frying oil not measured
+curd,61,3.5,4.7,3.3,2.5,1.03,raita,category_estimate,Legacy plain curd reference; raita proxy excludes additions; milk fat varies
+sambar,65,3.0,9.0,2.0,2.5,1.00,,reference_estimate,Legacy project sambar estimate; recipe not verified
+rasam,30,1.0,5.0,1.0,2.5,1.00,pachi-pulusu,category_estimate,Legacy rasam reference; pachi-pulusu uses a thin broth proxy; recipe not verified
+papad,370,22.0,58.0,3.0,0.1,0.60,,reference_estimate,Legacy project papad estimate; frying oil not separately measured
+pickle,180,2.0,8.0,16.0,0.5,1.10,mango-pickle,category_estimate,Legacy generic pickle proxy; recipe and oil vary
+sweet,350,5.0,50.0,15.0,1.5,1.00,,category_estimate,Legacy generic sweet estimate; recipe not measured
+salad,25,1.0,5.0,0.2,1.0,0.50,,reference_estimate,Legacy project plain salad estimate; dressing excluded
+banana,97,0.7,22.7,0.3,,,,reference_estimate,https://suhri.in/nutrition/calories-in-indian-foods ; raw edible banana reference; accessed 2026-11-30
+papaya,43,0.5,10.8,0.3,,,,reference_estimate,https://suhri.in/nutrition/calories-in-indian-foods ; raw edible papaya reference; accessed 2026-11-30
+watermelon,30,0.6,7.5,0.1,,,,reference_estimate,https://suhri.in/nutrition/calories-in-indian-foods ; raw edible watermelon reference; accessed 2026-11-30
+chicken-biryani,104,7.2,13.6,2.4,,,chicken-dum-biryani,reference_estimate,https://suhri.in/nutrition/calories-in-indian-foods ; generic chicken biryani recipe reference; accessed 2026-11-30
+veg-biryani,109,1.9,17.9,3.2,,,veg-dum-briyani|veg-dum-biryani|veg-pulao,category_estimate,https://suhri.in/nutrition/calories-in-indian-foods ; generic vegetable biryani proxy for seasoned rice; accessed 2026-11-30
+boiled-kidney-beans,126,8.6,22.7,0.5,,,rajma,category_estimate,https://suhri.in/nutrition/calories-in-indian-foods ; cooked beans proxy excludes curry oil and gravy; accessed 2026-11-30
+muskmelon,34,0.84,8.16,0.19,,,,reference_estimate,https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf ; NDB 09181 raw edible cantaloupe reference; accessed 2026-11-30
+plain-boondi,608.38,11.23,35.25,46.94,,,boondi,reference_estimate,https://www.govindjee.store/products/boondi-plain ; packaged plain fried boondi reference; not sweet boondi; accessed 2026-11-30
+coconut-chutney,266,2.70,7.80,24.96,,,chutney,category_estimate,https://www.phytojournal.com/archives/2018/vol7issue6/PartX/7-5-74-314.pdf ; table 8 plain coconut chutney proxy; generic chutney type is not identified; accessed 2026-11-30
+rice-kheer,120,3,18,3.5,,,payasam,category_estimate,https://www.swastya.ai/calories/rice-kheer ; cooked rice kheer proxy for payasam; recipe type may differ; accessed 2026-11-30
+bisi-bele-bath,120,4.5,20,2.5,,,,reference_estimate,https://www.swastya.ai/calories/bisi-bele-bath ; cooked recipe reference; accessed 2026-11-30

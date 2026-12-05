@@ -1,31 +1,15 @@
 """Stages 3 and 4 - weight estimation and calorie lookup."""
-import csv
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+import torch
+import torch.nn as nn
+import timm
 
 from .segmentation import Segment
 
-NUTRIENTS = ("kcal", "protein_g", "carbs_g", "fat_g")
-
-
-class DishTable:
-    """Per-dish nutrition (per 100 g) and the geometry priors the placeholder weight estimator uses."""
-
-    def __init__(self, path: Path):
-        with open(path, newline="", encoding="utf-8") as f:
-            self.rows = {r["dish"]: {k: float(v) for k, v in r.items() if k != "dish"} for r in csv.DictReader(f)}
-
-    def get(self, dish: str):
-        return self.rows.get(dish)
-
-    def nutrition(self, dish: str, grams: float) -> dict:
-        row = self.get(dish)
-        if row is None:
-            return {n: None for n in NUTRIENTS}
-        per_100 = (row["kcal_per_100g"], row["protein_g"], row["carbs_g"], row["fat_g"])
-        return {n: round(v * grams / 100, 1) for n, v in zip(NUTRIENTS, per_100)}
+from .nutrition import DishTable, NUTRIENTS
 
 
 class GeometricWeightEstimator:
@@ -47,6 +31,29 @@ class GeometricWeightEstimator:
         return ((x1 - x0) + (y1 - y0)) / 2 / self.plate_diameter_cm
 
     def __call__(self, image: Image.Image, segment: Segment, label: str, plate_box) -> float:
-        row = self.dishes.get(label) or {"depth_cm": 1.0, "density_g_cm3": 1.0}
+        # A nutrition-category alias must not silently replace a dish's geometry.
+        row = self.dishes.get(label, resolve_aliases=False) or {"depth_cm": 1.0, "density_g_cm3": 1.0}
         area_cm2 = segment.area / self.px_per_cm(plate_box) ** 2
-        return round(float(area_cm2 * row["depth_cm"] * row["density_g_cm3"]), 1)
+        return round(float(area_cm2 * (row.get("depth_cm") or 1.0) * (row.get("density_g_cm3") or 1.0)), 1)
+
+
+class WeightEstimationNetwork(nn.Module):
+    """Image-and-mask-area model. It predicts normalized grams and is fitted with MAE loss."""
+
+    def __init__(self, backbone: str = "resnet18", pretrained: bool = True, max_grams: float = 500.0):
+        super().__init__()
+        self.max_grams = max_grams
+        self.backbone = timm.create_model(backbone, pretrained=pretrained, num_classes=0)
+        self.head = nn.Sequential(
+            nn.Linear(self.backbone.num_features + 1, 128),
+            nn.ReLU(),
+            nn.Dropout(0.2),
+            nn.Linear(128, 1),
+            nn.Softplus(),
+        )
+
+    def forward(self, image: torch.Tensor, mask_area_ratio: torch.Tensor) -> torch.Tensor:
+        features = self.backbone(image)
+        combined = torch.cat([features, mask_area_ratio.unsqueeze(-1)], dim=-1)
+        normalized = self.head(combined).squeeze(-1)
+        return normalized * self.max_grams

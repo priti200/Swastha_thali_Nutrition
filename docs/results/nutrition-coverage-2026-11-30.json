@@ -1,0 +1,412 @@
+[
+  {
+    "dish": "Banana",
+    "status": "reference_estimate",
+    "reference_dish": "banana",
+    "source": "https://suhri.in/nutrition/calories-in-indian-foods ; raw edible banana reference; accessed 2026-11-30",
+    "kcal": 97.0,
+    "protein_g": 0.7,
+    "carbs_g": 22.7,
+    "fat_g": 0.3
+  },
+  {
+    "dish": "Bottle-gourd-curry",
+    "status": "category_estimate",
+    "reference_dish": "curry",
+    "source": "Legacy generic curry proxy; does not model individual recipes or frying oil",
+    "kcal": 120.0,
+    "protein_g": 3.0,
+    "carbs_g": 10.0,
+    "fat_g": 8.0
+  },
+  {
+    "dish": "Muskmelon",
+    "status": "reference_estimate",
+    "reference_dish": "muskmelon",
+    "source": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf ; NDB 09181 raw edible cantaloupe reference; accessed 2026-11-30",
+    "kcal": 34.0,
+    "protein_g": 0.8,
+    "carbs_g": 8.2,
+    "fat_g": 0.2
+  },
+  {
+    "dish": "Papaya",
+    "status": "reference_estimate",
+    "reference_dish": "papaya",
+    "source": "https://suhri.in/nutrition/calories-in-indian-foods ; raw edible papaya reference; accessed 2026-11-30",
+    "kcal": 43.0,
+    "protein_g": 0.5,
+    "carbs_g": 10.8,
+    "fat_g": 0.3
+  },
+  {
+    "dish": "Watermelon",
+    "status": "reference_estimate",
+    "reference_dish": "watermelon",
+    "source": "https://suhri.in/nutrition/calories-in-indian-foods ; raw edible watermelon reference; accessed 2026-11-30",
+    "kcal": 30.0,
+    "protein_g": 0.6,
+    "carbs_g": 7.5,
+    "fat_g": 0.1
+  },
+  {
+    "dish": "aloo-capsicum",
+    "status": "category_estimate",
+    "reference_dish": "sabzi",
+    "source": "Legacy vegetable preparation proxy; individual ingredients and frying oil not measured",
+    "kcal": 95.0,
+    "protein_g": 2.5,
+    "carbs_g": 10.0,
+    "fat_g": 5.5
+  },
+  {
+    "dish": "aloo-curry",
+    "status": "category_estimate",
+    "reference_dish": "curry",
+    "source": "Legacy generic curry proxy; does not model individual recipes or frying oil",
+    "kcal": 120.0,
+    "protein_g": 3.0,
+    "carbs_g": 10.0,
+    "fat_g": 8.0
+  },
+  {
+    "dish": "aloo-fry",
+    "status": "category_estimate",
+    "reference_dish": "sabzi",
+    "source": "Legacy vegetable preparation proxy; individual ingredients and frying oil not measured",
+    "kcal": 95.0,
+    "protein_g": 2.5,
+    "carbs_g": 10.0,
+    "fat_g": 5.5
+  },
+  {
+    "dish": "beans-curry",
+    "status": "category_estimate",
+    "reference_dish": "sabzi",
+    "source": "Legacy vegetable preparation proxy; individual ingredients and frying oil not measured",
+    "kcal": 95.0,
+    "protein_g": 2.5,
+    "carbs_g": 10.0,
+    "fat_g": 5.5
+  },
+  {
+    "dish": "beetroot-kobari",
+    "status": "category_estimate",
+    "reference_dish": "sabzi",
+    "source": "Legacy vegetable preparation proxy; individual ingredients and frying oil not measured",
+    "kcal": 95.0,
+    "protein_g": 2.5,
+    "carbs_g": 10.0,
+    "fat_g": 5.5
+  },
+  {
+    "dish": "beetroot-poriyal",
+    "status": "category_estimate",
+    "reference_dish": "sabzi",
+    "source": "Legacy vegetable preparation proxy; individual ingredients and frying oil not measured",
+    "kcal": 95.0,
+    "protein_g": 2.5,
+    "carbs_g": 10.0,
+    "fat_g": 5.5
+  },
+  {
+    "dish": "bisi-bele-bath",
+    "status": "reference_estimate",
+    "reference_dish": "bisi-bele-bath",
+    "source": "https://www.swastya.ai/calories/bisi-bele-bath ; cooked recipe reference; accessed 2026-11-30",
+    "kcal": 120.0,
+    "protein_g": 4.5,
+    "carbs_g": 20.0,
+    "fat_g": 2.5
+  },
+  {
+    "dish": "boondi",
+    "status": "reference_estimate",
+    "reference_dish": "plain-boondi",
+    "source": "https://www.govindjee.store/products/boondi-plain ; packaged plain fried boondi reference; not sweet boondi; accessed 2026-11-30",
+    "kcal": 608.4,
+    "protein_g": 11.2,
+    "carbs_g": 35.3,
+    "fat_g": 46.9
+  },
+  {
+    "dish": "cabbage-dry",
+    "status": "category_estimate",
+    "reference_dish": "sabzi",
+    "source": "Legacy vegetable preparation proxy; individual ingredients and frying oil not measured",
+    "kcal": 95.0,
+    "protein_g": 2.5,
+    "carbs_g": 10.0,
+    "fat_g": 5.5
+  },
+  {
+    "dish": "channa-brinjal",
+    "status": "category_estimate",
+    "reference_dish": "curry",
+    "source": "Legacy generic curry proxy; does not model individual recipes or frying oil",
+    "kcal": 120.0,
+    "protein_g": 3.0,
+    "carbs_g": 10.0,
+    "fat_g": 8.0
+  },
+  {
+    "dish": "chicken-dum-biryani",
+    "status": "reference_estimate",
+    "reference_dish": "chicken-biryani",
+    "source": "https://suhri.in/nutrition/calories-in-indian-foods ; generic chicken biryani recipe reference; accessed 2026-11-30",
+    "kcal": 104.0,
+    "protein_g": 7.2,
+    "carbs_g": 13.6,
+    "fat_g": 2.4
+  },
+  {
+    "dish": "chutney",
+    "status": "category_estimate",
+    "reference_dish": "coconut-chutney",
+    "source": "https://www.phytojournal.com/archives/2018/vol7issue6/PartX/7-5-74-314.pdf ; table 8 plain coconut chutney proxy; generic chutney type is not identified; accessed 2026-11-30",
+    "kcal": 266.0,
+    "protein_g": 2.7,
+    "carbs_g": 7.8,
+    "fat_g": 25.0
+  },
+  {
+    "dish": "curd",
+    "status": "category_estimate",
+    "reference_dish": "curd",
+    "source": "Legacy plain curd reference; raita proxy excludes additions; milk fat varies",
+    "kcal": 61.0,
+    "protein_g": 3.5,
+    "carbs_g": 4.7,
+    "fat_g": 3.3
+  },
+  {
+    "dish": "dondakaya-fry",
+    "status": "category_estimate",
+    "reference_dish": "sabzi",
+    "source": "Legacy vegetable preparation proxy; individual ingredients and frying oil not measured",
+    "kcal": 95.0,
+    "protein_g": 2.5,
+    "carbs_g": 10.0,
+    "fat_g": 5.5
+  },
+  {
+    "dish": "kakarakaya-fry",
+    "status": "category_estimate",
+    "reference_dish": "sabzi",
+    "source": "Legacy vegetable preparation proxy; individual ingredients and frying oil not measured",
+    "kcal": 95.0,
+    "protein_g": 2.5,
+    "carbs_g": 10.0,
+    "fat_g": 5.5
+  },
+  {
+    "dish": "kofta-curry",
+    "status": "category_estimate",
+    "reference_dish": "curry",
+    "source": "Legacy generic curry proxy; does not model individual recipes or frying oil",
+    "kcal": 120.0,
+    "protein_g": 3.0,
+    "carbs_g": 10.0,
+    "fat_g": 8.0
+  },
+  {
+    "dish": "leaf-dal",
+    "status": "category_estimate",
+    "reference_dish": "dal",
+    "source": "Legacy generic cooked dal proxy; recipe and tempering oil not measured",
+    "kcal": 110.0,
+    "protein_g": 6.0,
+    "carbs_g": 15.0,
+    "fat_g": 2.5
+  },
+  {
+    "dish": "mango-pickle",
+    "status": "category_estimate",
+    "reference_dish": "pickle",
+    "source": "Legacy generic pickle proxy; recipe and oil vary",
+    "kcal": 180.0,
+    "protein_g": 2.0,
+    "carbs_g": 8.0,
+    "fat_g": 16.0
+  },
+  {
+    "dish": "masoor-dal",
+    "status": "category_estimate",
+    "reference_dish": "dal",
+    "source": "Legacy generic cooked dal proxy; recipe and tempering oil not measured",
+    "kcal": 110.0,
+    "protein_g": 6.0,
+    "carbs_g": 15.0,
+    "fat_g": 2.5
+  },
+  {
+    "dish": "mirchi-ka-salan",
+    "status": "category_estimate",
+    "reference_dish": "curry",
+    "source": "Legacy generic curry proxy; does not model individual recipes or frying oil",
+    "kcal": 120.0,
+    "protein_g": 3.0,
+    "carbs_g": 10.0,
+    "fat_g": 8.0
+  },
+  {
+    "dish": "muddha-pappu",
+    "status": "category_estimate",
+    "reference_dish": "dal",
+    "source": "Legacy generic cooked dal proxy; recipe and tempering oil not measured",
+    "kcal": 110.0,
+    "protein_g": 6.0,
+    "carbs_g": 15.0,
+    "fat_g": 2.5
+  },
+  {
+    "dish": "non-spicy-curry",
+    "status": "category_estimate",
+    "reference_dish": "curry",
+    "source": "Legacy generic curry proxy; does not model individual recipes or frying oil",
+    "kcal": 120.0,
+    "protein_g": 3.0,
+    "carbs_g": 10.0,
+    "fat_g": 8.0
+  },
+  {
+    "dish": "non-spicy-dal",
+    "status": "category_estimate",
+    "reference_dish": "dal",
+    "source": "Legacy generic cooked dal proxy; recipe and tempering oil not measured",
+    "kcal": 110.0,
+    "protein_g": 6.0,
+    "carbs_g": 15.0,
+    "fat_g": 2.5
+  },
+  {
+    "dish": "pachi-pulusu",
+    "status": "category_estimate",
+    "reference_dish": "rasam",
+    "source": "Legacy rasam reference; pachi-pulusu uses a thin broth proxy; recipe not verified",
+    "kcal": 30.0,
+    "protein_g": 1.0,
+    "carbs_g": 5.0,
+    "fat_g": 1.0
+  },
+  {
+    "dish": "papad",
+    "status": "reference_estimate",
+    "reference_dish": "papad",
+    "source": "Legacy project papad estimate; frying oil not separately measured",
+    "kcal": 370.0,
+    "protein_g": 22.0,
+    "carbs_g": 58.0,
+    "fat_g": 3.0
+  },
+  {
+    "dish": "payasam",
+    "status": "category_estimate",
+    "reference_dish": "rice-kheer",
+    "source": "https://www.swastya.ai/calories/rice-kheer ; cooked rice kheer proxy for payasam; recipe type may differ; accessed 2026-11-30",
+    "kcal": 120.0,
+    "protein_g": 3.0,
+    "carbs_g": 18.0,
+    "fat_g": 3.5
+  },
+  {
+    "dish": "phulka",
+    "status": "category_estimate",
+    "reference_dish": "roti",
+    "source": "Legacy project roti estimate; phulka proxy may differ in added fat; not recipe verified",
+    "kcal": 297.0,
+    "protein_g": 9.8,
+    "carbs_g": 46.0,
+    "fat_g": 7.5
+  },
+  {
+    "dish": "raita",
+    "status": "category_estimate",
+    "reference_dish": "curd",
+    "source": "Legacy plain curd reference; raita proxy excludes additions; milk fat varies",
+    "kcal": 61.0,
+    "protein_g": 3.5,
+    "carbs_g": 4.7,
+    "fat_g": 3.3
+  },
+  {
+    "dish": "rajma",
+    "status": "category_estimate",
+    "reference_dish": "boiled-kidney-beans",
+    "source": "https://suhri.in/nutrition/calories-in-indian-foods ; cooked beans proxy excludes curry oil and gravy; accessed 2026-11-30",
+    "kcal": 126.0,
+    "protein_g": 8.6,
+    "carbs_g": 22.7,
+    "fat_g": 0.5
+  },
+  {
+    "dish": "rasam",
+    "status": "category_estimate",
+    "reference_dish": "rasam",
+    "source": "Legacy rasam reference; pachi-pulusu uses a thin broth proxy; recipe not verified",
+    "kcal": 30.0,
+    "protein_g": 1.0,
+    "carbs_g": 5.0,
+    "fat_g": 1.0
+  },
+  {
+    "dish": "salad",
+    "status": "reference_estimate",
+    "reference_dish": "salad",
+    "source": "Legacy project plain salad estimate; dressing excluded",
+    "kcal": 25.0,
+    "protein_g": 1.0,
+    "carbs_g": 5.0,
+    "fat_g": 0.2
+  },
+  {
+    "dish": "sambar",
+    "status": "reference_estimate",
+    "reference_dish": "sambar",
+    "source": "Legacy project sambar estimate; recipe not verified",
+    "kcal": 65.0,
+    "protein_g": 3.0,
+    "carbs_g": 9.0,
+    "fat_g": 2.0
+  },
+  {
+    "dish": "steamed-rice",
+    "status": "reference_estimate",
+    "reference_dish": "rice",
+    "source": "Legacy project cooked white rice estimate; not independently verified",
+    "kcal": 130.0,
+    "protein_g": 2.7,
+    "carbs_g": 28.0,
+    "fat_g": 0.3
+  },
+  {
+    "dish": "tomato-pappu",
+    "status": "category_estimate",
+    "reference_dish": "dal",
+    "source": "Legacy generic cooked dal proxy; recipe and tempering oil not measured",
+    "kcal": 110.0,
+    "protein_g": 6.0,
+    "carbs_g": 15.0,
+    "fat_g": 2.5
+  },
+  {
+    "dish": "veg-dum-briyani",
+    "status": "category_estimate",
+    "reference_dish": "veg-biryani",
+    "source": "https://suhri.in/nutrition/calories-in-indian-foods ; generic vegetable biryani proxy for seasoned rice; accessed 2026-11-30",
+    "kcal": 109.0,
+    "protein_g": 1.9,
+    "carbs_g": 17.9,
+    "fat_g": 3.2
+  },
+  {
+    "dish": "veg-pulao",
+    "status": "category_estimate",
+    "reference_dish": "veg-biryani",
+    "source": "https://suhri.in/nutrition/calories-in-indian-foods ; generic vegetable biryani proxy for seasoned rice; accessed 2026-11-30",
+    "kcal": 109.0,
+    "protein_g": 1.9,
+    "carbs_g": 17.9,
+    "fat_g": 3.2
+  }
+]

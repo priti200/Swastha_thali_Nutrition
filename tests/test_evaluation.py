@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from evaluate_pipeline import match_count, score_image
 from thali.segmentation import Segment

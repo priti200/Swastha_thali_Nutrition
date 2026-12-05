@@ -69,6 +69,8 @@ def main():
     out.write_text(json.dumps({'selection_metric': 'development micro-F1', 'candidates': results}, indent=2))
     cfg = yaml.safe_load(Path('config.yaml').read_text(encoding='utf-8-sig'))
     best = results[0]
+    cfg['classifier']['mode'] = 'knn'
+    cfg['classifier'].pop('head', None)
     cfg['classifier']['prototypes'] = best['bank']
     cfg['classifier']['k'] = best['k']
     cfg['segmentation']['mask_nms_iou'] = best['mask_nms_iou']

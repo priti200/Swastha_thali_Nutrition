@@ -28,7 +28,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     pipe = ThaliPipeline.from_config(args.config)
-    print(f"device: {pipe.device} | labels from: {'kNN prototypes' if pipe.knn else 'GroundingDINO (no prototypes yet)'}")
+    label_source = {'ct_vit': 'colour/texture ViT', 'linear': 'linear classifier'}.get(
+        pipe.classifier_mode, 'kNN prototypes' if pipe.knn else 'GroundingDINO (no prototypes yet)')
+    print(f"device: {pipe.device} | labels from: {label_source}")
 
     for path in paths:
         image = Image.open(path).convert("RGB")
@@ -40,12 +42,22 @@ def main():
             nums = [f"{i[n]:>7.1f}" if i[n] is not None else f"{'-':>7}" for n in ("protein_g", "carbs_g", "fat_g")]
             kcal = f"{i['kcal']:>8.0f}" if i["kcal"] is not None else f"{'-':>8}"
             print(f"  {i['dish'][:12]:<12}{i['confidence']:>6.2f}{i['grams']:>8.0f}{kcal}{''.join(nums)}")
+            if i['nutrition']['status'] == 'category_estimate':
+                print(f"    Reference estimate uses: {i['nutrition']['reference_dish']}")
         t = result["totals"]
-        print(f"  {'TOTAL':<18}{t['grams']:>8.0f}{t['kcal']:>8.0f}{t['protein_g']:>7.1f}{t['carbs_g']:>7.1f}{t['fat_g']:>7.1f}")
+        def display(value, width, decimals=1):
+            return f"{value:>{width}.{decimals}f}" if value is not None else f"{'unknown':>{width}}"
+        print(f"  {'TOTAL':<18}{display(t['grams'], 8, 0)}{display(t['kcal'], 8, 0)}"
+              + ''.join(display(t[n], 7) for n in ('protein_g', 'carbs_g', 'fat_g')))
+        if t['kcal'] is None:
+            coverage = result['nutrition_coverage']['kcal']
+            print(f"  Known calorie subtotal: {result['known_totals']['kcal']:.1f} kcal "
+                  f"({coverage['known_items']}/{coverage['total_items']} dishes covered)")
+        print("  Portion weights are geometric estimates; nutrition values depend on the reference recipe.")
 
         draw_result(image, result).save(out / f"{path.stem}_result.png")
         with open(out / f"{path.stem}_result.json", "w", encoding="utf-8") as f:
-            json.dump({k: result[k] for k in ("items", "totals", "plate_box")}, f, indent=2)
+            json.dump({k: result[k] for k in ("items", "totals", "known_totals", "nutrition_coverage", "plate_box")}, f, indent=2)
         if args.save_crops:
             crop_dir = out / "crops"
             crop_dir.mkdir(exist_ok=True)

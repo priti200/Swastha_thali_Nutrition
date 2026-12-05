@@ -1,8 +1,78 @@
 # Project Progress — Thali Dish, Weight & Nutrition Estimation
 
-_Last updated: 2026-11-17_
+_Last updated: 2026-11-30_
 
-## Latest: recognition improvement (17 November 2026)
+## Calorie calculation and nutrition references (30 November 2026)
+
+Added a dedicated nutrition module, normalized dish aliases, explicit source
+metadata, measured-weight recalculation, and a recipe-to-cooked-nutrition CSV
+builder. Both recognition paths use the same calculation. The table now covers
+all 41 recognized dishes with 11 food reference estimates and 30 category
+estimates, following the user's choice to use labeled reference values for now.
+The selected reference and provenance are exposed for each item; generic
+category matches are not presented as measured recipes.
+
+Fixed meal totals that previously treated missing nutrition as zero. Unknown
+totals are now null and a separate known subtotal and coverage are reported.
+The original generic nutrition figures remain marked as unverified legacy
+estimates. See `docs/results/nutrition-coverage-2026-11-30.json` for every mapping.
+Thirty-four tests pass. Weight estimates remain geometric and neither gram nor
+calorie accuracy has been validated; measured portion overrides are supported
+without rerunning the vision pipeline.
+
+Verified the complete colour/texture pipeline on `data/samples/thali_01.jpg`
+with outputs under `outputs/ct_calories_smoke/`. Verified measured-weight
+recalculation (150 g reference rice plus 100 g reference dal gives 305 kcal)
+and recipe CSV generation using a small illustrative mixture. These are
+software smoke checks, not accuracy measurements against a weighed meal.
+
+## Colour/texture recognition integration (30 November 2026)
+
+Implemented manifest-validated, plate-disjoint crop training with cross-entropy
+and supervised contrastive loss, checkpoint loading, and the `ct_vit` pipeline
+mode. `config.ct_vit.yaml` runs the checkpoint's classifier directly and returns
+normalised embeddings. The evaluator accepts this model and rejects evaluation
+plates used for either training or checkpoint selection.
+
+Completed 20 epochs of ImageNet-initialised ViT-Small training on 2,862 crops
+from 146 WED training plates, reserving 947 crops from 37 other training plates
+for validation. All 41 dishes are represented in training. Best validation crop
+accuracy was **94.51% at epoch 16**. The local checkpoint is
+`checkpoints/ct_vit/best.pt`; split provenance and epoch history are alongside it.
+Checkpoints remain excluded from Git. Twenty-four automated tests pass,
+including feature extraction, training gradients, checkpoint round trips,
+pipeline routing and evaluation leakage checks.
+
+On the same 12 development plates (138 dishes), the integrated colour/texture
+model scored **77.03% F1 (114 correct)** versus **78.38% (116 correct)** for
+DINOv2 plus its linear head. Localization was unchanged at 89.13% recall.
+The new model is selectable with `config.ct_vit.yaml`; the stronger measured
+baseline remains the default. No final test-set result or channel-ablation
+improvement is claimed. See the
+[training and integration report](docs/results/evaluation-ct-vit-2026-11-30.md).
+
+## Latest: supervised recognition head (28 November 2026)
+
+Rebuilt the documented 3,809-crop / 183-plate diverse prototype bank from WED
+training data, verifying that none of the reserved evaluation plates contributed
+crops. Trained a small linear classifier over DINOv2 embeddings and integrated
+it as an optional classifier mode; the existing kNN path remains available.
+
+On the 12 development plates, linear-head F1 was **78.4%** vs **74.3%** for the
+nine-neighbour baseline (116 vs 110 correctly named/localized dishes). On the
+previously reported 36-plate / 407-dish test subset, it reached **75.3% F1** vs
+**71.7%**, with 335 vs 319 correct dishes and unchanged localization recall
+(87.96%). This is a repeat comparison on a reused test subset, not a new
+independent holdout. The default config now uses the linear head; `config.round2.yaml`
+preserves the prior kNN configuration.
+
+Per-dish development analysis still shows weak classes with small support,
+notably Papaya (2 ground-truth dishes), salad (12), and veg-pulao (1); most common
+localized confusions include tomato-pappu/non-spicy-dal and veg-pulao/steamed-rice.
+These class-specific estimates are noisy and need more labeled validation data.
+See the [linear-head evaluation](docs/results/evaluation-linear-2026-11-28.md).
+
+## Earlier: recognition improvement (17 November 2026)
 
 Expanded the prototype bank from 1,025 crops / 52 plates to **3,809 crops / 183
 plates**, sampling across plates before adding repeated views. Selected nine
@@ -18,9 +88,9 @@ The frozen new configuration also improved the previously reported 36-plate /
 **60.0% to 71.2% F1** (265 to 314 correct). This second comparison reuses the
 earlier test set and is not an additional fresh holdout.
 
-The tested configuration is now `config.yaml`, with the previous default retained
-as `config.round1.yaml`. Eleven tests pass. Weight/nutrition and the proposed
-colour/texture ViT remain unvalidated. See the
+The tested kNN configuration is retained as `config.round2.yaml`. Eleven tests
+passed at that stage. Weight/nutrition and the proposed colour/texture ViT remain
+unvalidated. See the
 [round-two report](docs/results/evaluation-round2-2026-11-17.md).
 
 ## Earlier: measured detection improvement (17 November 2026)

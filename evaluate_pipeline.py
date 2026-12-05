@@ -15,7 +15,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from thali.pipeline import ThaliPipeline, draw_result
-from thali.matching import PrototypeKNN
+from thali.matching import LinearEmbeddingClassifier, PrototypeKNN
 from thali.thali_data import WED
 
 
@@ -52,6 +52,34 @@ def metrics(counts):
     r = counts['correct'] / max(counts['actual'], 1)
     return {**counts, 'precision': p, 'recall': r, 'f1': 2*p*r/max(p+r, 1e-12),
             'localization_recall': counts['localized']/max(counts['actual'], 1)}
+
+
+def recognition_provenance(cfg, root, selected, require_source=False):
+    """Reject evaluation leakage from either training or model-selection plates."""
+    c = cfg['classifier']
+    if c.get('mode') == 'ct_vit':
+        import torch
+        path = root / c['checkpoint']
+        payload = torch.load(path, map_location='cpu', weights_only=True)
+        source = payload['provenance']
+        used = set(source['train_plate_ids']) | set(source['val_plate_ids'])
+        if used.intersection(selected):
+            raise ValueError('Evaluation plates contributed colour/texture training or validation crops')
+        return {'checkpoint_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+                'training_plate_ids': source['train_plate_ids'],
+                'validation_plate_ids': source['val_plate_ids']}
+    path = root / c['prototypes']
+    if not path.is_file():
+        raise ValueError('Build training-only prototypes before evaluating')
+    source_path = path.with_suffix('.manifest.json')
+    source = json.loads(source_path.read_text()) if source_path.is_file() else None
+    if require_source and source is None:
+        raise ValueError('Reserved-plate evaluation requires a prototype provenance manifest')
+    if source and set(source['plate_ids']).intersection(selected):
+        raise ValueError('Evaluation plates contributed prototype crops')
+    return {'prototype_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+            'prototype_source': 'WED train (must be built separately)',
+            'prototype_plate_ids': source['plate_ids'] if source else None}
 
 
 def main():
@@ -96,15 +124,17 @@ def main():
     for config in args.configs:
         from thali.pipeline import load_config
         cfg, root = load_config(config)
-        if not (root / cfg['classifier']['prototypes']).is_file():
-            raise ValueError('Build training-only prototypes before evaluating')
-        prototype_path = root / cfg['classifier']['prototypes']
-        source_path = prototype_path.with_suffix('.manifest.json')
-        source = json.loads(source_path.read_text()) if source_path.is_file() else None
-        if args.plates and source is None:
-            raise ValueError('Reserved-plate evaluation requires a prototype provenance manifest')
-        if source and set(source['plate_ids']).intersection(selected):
-            raise ValueError('Evaluation plates contributed prototype crops')
+        provenance = recognition_provenance(cfg, root, selected, require_source=bool(args.plates))
+        # Release the old models before switching encoder families/checkpoints.
+        if pipe is not None and (cfg['classifier'].get('mode') == 'ct_vit'
+                                 or previous_cfg['classifier'].get('mode') == 'ct_vit'):
+            del pipe
+            import gc
+            import torch
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            pipe = None
         if pipe is None:
             pipe = ThaliPipeline(cfg, root)
         else:
@@ -116,18 +146,21 @@ def main():
                     raise ValueError('Model weights must match between configurations')
             pipe.segmenter.cfg = cfg['segmentation']
             c = cfg['classifier']
-            pipe.knn = PrototypeKNN.load(prototype_path, k=c['k'], min_similarity=c['min_similarity'])
+            pipe.classifier_mode = c.get('mode', 'knn')
+            if c.get('mode', 'knn') == 'linear':
+                pipe.knn = None
+                pipe.linear_classifier = LinearEmbeddingClassifier.load(root / c['head'])
+            else:
+                pipe.knn = PrototypeKNN.load(root / c['prototypes'], k=c['k'], min_similarity=c['min_similarity'])
+                pipe.linear_classifier = None
         previous_cfg = cfg
         name = Path(config).stem
         target = out / name
         target.mkdir(exist_ok=True)
         (target / 'config.json').write_text(json.dumps(cfg, indent=2))
-        prototype_path = root / cfg['classifier']['prototypes']
         (target / 'provenance.json').write_text(json.dumps({
-            'prototype_sha256': hashlib.sha256(prototype_path.read_bytes()).hexdigest(),
-            'prototype_source': 'WED train (must be built separately)',
+            **provenance,
             'configuration': Path(config).as_posix(),
-            'prototype_plate_ids': source['plate_ids'] if source else None,
         }, indent=2))
         totals = dict(predicted=0, actual=0, correct=0, localized=0)
         records = []
