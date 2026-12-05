@@ -30,7 +30,8 @@ class WEDWeightDataset(Dataset):
                     continue
                 ys, xs = np.where(region)
                 x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
-                crop = image.crop((int(x0), int(y0), int(x1), int(y1)))
+                # Resize now: thousands of full-resolution crops would not fit in memory.
+                crop = image.crop((int(x0), int(y0), int(x1), int(y1))).resize((img_size, img_size))
                 self.items.append((crop, float(region.sum()) / image_area, float(grams)))
 
         if not self.items:
