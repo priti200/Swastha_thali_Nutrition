@@ -42,3 +42,8 @@ desktop.ini
 
 # sample images are re-downloadable with download_samples.py (each has its own Commons licence)
 data/samples/
+
+# Amrita mess photos and derived files (labels CSV is tracked separately)
+data/amrita/images/
+data/amrita/masks/
+data/amrita/overlays/
