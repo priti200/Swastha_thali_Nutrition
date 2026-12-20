@@ -47,3 +47,5 @@ data/samples/
 data/amrita/images/
 data/amrita/masks/
 data/amrita/overlays/
+data/amrita/review/
+data/amrita/labels.csv

@@ -65,19 +65,30 @@ class PrototypeKNN:
 
 
 class LinearEmbeddingClassifier:
-    def __init__(self, weights: np.ndarray, bias: np.ndarray, labels: list[str]):
+    """Softmax head over frozen embeddings.
+
+    Predictions whose top probability is below ``min_confidence`` are reported as
+    "unknown" (with the probability kept), so dishes outside the trained classes are
+    not given another dish's calories. 0.5 was selected on WED development plates
+    (tune_rejection.py, 20 December 2026); 0 disables rejection.
+    """
+
+    def __init__(self, weights: np.ndarray, bias: np.ndarray, labels: list[str], min_confidence: float = 0.0):
         if weights.ndim != 2 or bias.shape != (weights.shape[0],) or len(labels) != weights.shape[0]:
             raise ValueError("Classifier weights, bias, and labels have incompatible shapes.")
         if not np.isfinite(weights).all() or not np.isfinite(bias).all():
             raise ValueError("Classifier parameters must be finite.")
+        if not 0.0 <= min_confidence < 1.0:
+            raise ValueError("min_confidence must be in [0, 1).")
+        self.min_confidence = float(min_confidence)
         self.weights = weights.astype(np.float32, copy=False)
         self.bias = bias.astype(np.float32, copy=False)
         self.labels = labels
 
     @classmethod
-    def load(cls, path: Path):
+    def load(cls, path: Path, min_confidence: float = 0.0):
         data = np.load(path, allow_pickle=False)
-        return cls(data["weights"], data["bias"], data["labels"].tolist())
+        return cls(data["weights"], data["bias"], data["labels"].tolist(), min_confidence)
 
     def predict(self, feats: np.ndarray) -> list[tuple[str, float]]:
         if feats.ndim != 2 or feats.shape[1] != self.weights.shape[1]:
@@ -87,4 +98,5 @@ class LinearEmbeddingClassifier:
         probabilities = np.exp(logits)
         probabilities /= probabilities.sum(axis=1, keepdims=True)
         indices = probabilities.argmax(axis=1)
-        return [(self.labels[i], float(probabilities[row, i])) for row, i in enumerate(indices)]
+        return [(self.labels[i] if probabilities[row, i] >= self.min_confidence else "unknown",
+                 float(probabilities[row, i])) for row, i in enumerate(indices)]

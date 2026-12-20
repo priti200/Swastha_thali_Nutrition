@@ -122,6 +122,7 @@ def main():
     }
 
     weights, bias = train(np.ones(len(rows), dtype=bool))
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     np.savez(args.out, weights=weights, bias=bias, labels=np.array(classes),
              epochs=np.array(args.epochs), learning_rate=np.array(args.lr),
              weight_decay=np.array(args.weight_decay))

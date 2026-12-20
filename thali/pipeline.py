@@ -6,9 +6,10 @@ import torch
 import yaml
 from PIL import Image, ImageDraw, ImageFont
 
-from .estimation import NUTRIENTS, DishTable, GeometricWeightEstimator
+from .estimation import NUTRIENTS, DishTable, build_weight_estimator
 from .matching import FeatureEncoder, LinearEmbeddingClassifier, PrototypeKNN
-from .segmentation import GroundedSAM2
+from .postprocessing import fragment_groups
+from .segmentation import GroundedSAM2, Segment
 from .nutrition import nutrition_summary
 
 
@@ -49,9 +50,9 @@ class ThaliPipeline:
             head_path = root / c["head"]
             if not head_path.is_file():
                 raise ValueError(f"Linear classifier head not found: {head_path}")
-            self.linear_classifier = LinearEmbeddingClassifier.load(head_path)
+            self.linear_classifier = LinearEmbeddingClassifier.load(head_path, c.get("min_confidence", 0.0))
         self.dishes = DishTable(root / cfg["dish_table"])
-        self.weigher = GeometricWeightEstimator(self.dishes, **cfg["weight"])
+        self.weigher = build_weight_estimator(self.dishes, cfg["weight"], root, self.device)
 
     @classmethod
     def from_config(cls, path):
@@ -75,16 +76,33 @@ class ThaliPipeline:
         else:
             preds, source = [(s.det_label, s.score) for s in segments], "grounding_dino"
 
+        # Weigh touching same-dish fragments as one dish, then share the grams by area.
+        grams_by_index = {}
+        labels = [label for label, _ in preds]
+        for group in fragment_groups([s.mask for s in segments], labels):
+            if len(group) == 1:
+                i = group[0]
+                grams_by_index[i] = self.weigher(image, segments[i], labels[i], plate_box)
+                continue
+            mask = np.logical_or.reduce([segments[i].mask for i in group])
+            box = np.array([min(segments[i].box[0] for i in group), min(segments[i].box[1] for i in group),
+                            max(segments[i].box[2] for i in group), max(segments[i].box[3] for i in group)])
+            merged = Segment(box, mask, max(segments[i].score for i in group), segments[group[0]].det_label)
+            total = self.weigher(image, merged, labels[group[0]], plate_box)
+            area = sum(segments[i].area for i in group)
+            for i in group:
+                grams_by_index[i] = round(total * segments[i].area / max(area, 1), 1)
+
         items = []
-        for seg, (label, conf) in zip(segments, preds):
-            grams = self.weigher(image, seg, label, plate_box)
+        for index, (seg, (label, conf)) in enumerate(zip(segments, preds)):
+            grams = grams_by_index[index]
             items.append({
                 "dish": label,
                 "confidence": round(float(conf), 3),
                 "label_source": source,
                 "box": [round(float(v), 1) for v in seg.box],
                 "grams": grams,
-                "weight_source": "geometric_estimate",
+                "weight_source": getattr(self.weigher, "name", "unspecified"),
                 "nutrition": self.dishes.describe(label),
                 **self.dishes.nutrition(label, grams),
             })

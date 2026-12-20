@@ -42,3 +42,18 @@ def test_background_and_tiny_annotations_are_excluded():
     mask = np.zeros((32, 32), dtype=np.uint8)
     mask[:2, :2] = 1
     assert score_image({'segments': [], 'items': []}, mask, {1: 'rice'})['actual'] == 0
+
+
+def test_unknown_regions_are_abstentions_not_predictions():
+    mask = np.ones((32, 64), dtype=np.uint8)
+    mask[:, 32:] = 2
+    rice, dal = mask == 1, mask == 2
+    result = {
+        'segments': [Segment(np.array([0, 0, 32, 32]), rice, .9, 'food'),
+                     Segment(np.array([32, 0, 64, 32]), dal, .9, 'food')],
+        'items': [{'dish': 'rice'}, {'dish': 'unknown'}],
+    }
+    # The rejected dal is missed but not a false positive; it is still localized.
+    assert score_image(result, mask, {1: 'rice', 2: 'dal'}) == {
+        'predicted': 1, 'actual': 2, 'correct': 1, 'localized': 2,
+    }

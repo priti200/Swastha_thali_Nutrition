@@ -20,10 +20,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image
-from torchvision import transforms
 
-from thali.estimation import GeometricWeightEstimator, WeightEstimationNetwork
+from thali.estimation import GeometricWeightEstimator, LearnedWeightEstimator
 from thali.nutrition import DishTable
 from thali.pipeline import load_config, resolve_device
 from thali.segmentation import GroundedSAM2, Segment
@@ -76,13 +74,6 @@ def fit_calibration(samples, names, boxes, geometric):
     return {d: statistics.median(v) for d, v in ratios.items()}, statistics.median(everything)
 
 
-def load_learned(path, device):
-    payload = torch.load(path, map_location="cpu", weights_only=False)
-    model = WeightEstimationNetwork(payload["backbone"], pretrained=False, max_grams=payload["max_grams"])
-    model.load_state_dict(payload["state_dict"])
-    return model.to(device).eval(), payload
-
-
 def summarize(rows, unit="g"):
     errors = np.array([r["pred"] - r["true"] for r in rows])
     true = np.array([r["true"] for r in rows])
@@ -111,7 +102,7 @@ def main():
     wed = WED(args.wed)
     names = wed.index_map
     table = DishTable(root / cfg["dish_table"])
-    geometric = GeometricWeightEstimator(table, **cfg["weight"])
+    geometric = GeometricWeightEstimator(table, **{k: v for k, v in cfg["weight"].items() if k != "learned_checkpoint"})
 
     train = wed.samples("train")
     test = wed.samples("test")
@@ -135,12 +126,9 @@ def main():
 
     learned = None
     if Path(args.checkpoint).is_file():
-        model, payload = load_learned(args.checkpoint, device)
-        assert not set(payload["train_plates"]) & {s.plate_id for s in test}
-        transform = transforms.Compose([
-            transforms.Resize((224, 224)), transforms.ToTensor(),
-            transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225))])
-        learned = (model, transform)
+        # Same wrapper the pipeline uses, so this measures the deployed code path.
+        learned = LearnedWeightEstimator(Path(args.checkpoint), device)
+        assert not set(learned.train_plates) & {s.plate_id for s in test}
 
     methods = ["geometric", "calibrated"] + (["learned"] if learned else [])
     rows = {m: [] for m in methods}
@@ -160,11 +148,7 @@ def main():
                 "calibrated": calibration.get(dish, global_ratio) * region.sum() / scale ** 2,
             }
             if learned:
-                model, transform = learned
-                crop = transform(image.crop(tuple(int(v) for v in bbox))).unsqueeze(0).to(device)
-                area = torch.tensor([region.sum() / region.size], dtype=torch.float32, device=device)
-                with torch.inference_mode():
-                    preds["learned"] = float(model(crop, area)[0])
+                preds["learned"] = learned(image, Segment(bbox, region, 1.0, dish), dish, box)
             kcal100 = (table.get(dish) or {}).get("kcal_per_100g")
             plate["true_g"] += grams
             if kcal100 is None:

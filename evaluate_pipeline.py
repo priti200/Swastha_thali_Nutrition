@@ -42,7 +42,10 @@ def score_image(result, mask, names, threshold=0.5):
             union = np.count_nonzero(seg.mask | gt)
             ious[i, j] = intersection / max(union, 1)
             same[i, j] = item['dish'].casefold() == names[cid].casefold()
-    return dict(predicted=len(items), actual=len(ids),
+    # An "unknown" region is an abstention, not a dish claim: it is neither a prediction
+    # nor a false positive, but the ground-truth dish it covers still counts as missed.
+    # Localization is still scored on every segment.
+    return dict(predicted=sum(item['dish'] != 'unknown' for item in items), actual=len(ids),
                 correct=match_count(ious, same, threshold),
                 localized=match_count(ious, np.ones_like(same), threshold))
 
@@ -149,7 +152,7 @@ def main():
             pipe.classifier_mode = c.get('mode', 'knn')
             if c.get('mode', 'knn') == 'linear':
                 pipe.knn = None
-                pipe.linear_classifier = LinearEmbeddingClassifier.load(root / c['head'])
+                pipe.linear_classifier = LinearEmbeddingClassifier.load(root / c['head'], c.get('min_confidence', 0.0))
             else:
                 pipe.knn = PrototypeKNN.load(root / c['prototypes'], k=c['k'], min_similarity=c['min_similarity'])
                 pipe.linear_classifier = None

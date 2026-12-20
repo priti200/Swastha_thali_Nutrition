@@ -13,6 +13,8 @@ from .nutrition import DishTable, NUTRIENTS
 
 
 class GeometricWeightEstimator:
+    name = "geometric_estimate"
+
     """Placeholder until the learned Weight Estimation Network is trained.
 
     grams = mask area (cm^2) x typical depth (cm) x density (g/cm^3), using the detected
@@ -35,6 +37,52 @@ class GeometricWeightEstimator:
         row = self.dishes.get(label, resolve_aliases=False) or {"depth_cm": 1.0, "density_g_cm3": 1.0}
         area_cm2 = segment.area / self.px_per_cm(plate_box) ** 2
         return round(float(area_cm2 * (row.get("depth_cm") or 1.0) * (row.get("density_g_cm3") or 1.0)), 1)
+
+
+class LearnedWeightEstimator:
+    """Pipeline wrapper for a trained WeightEstimationNetwork checkpoint.
+
+    Inputs match training (thali/weight_dataset.py): the unmasked crop around the
+    mask's bounding box, resized to 224 px, plus the mask's share of the image area.
+    The plate box and dish label are not used. Trained on WED (one camera set-up);
+    on other cameras the area ratio changes with camera distance.
+    """
+
+    name = "learned_resnet18"
+
+    def __init__(self, checkpoint: Path, device: str):
+        from torchvision import transforms
+
+        payload = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        self.model = WeightEstimationNetwork(payload["backbone"], pretrained=False, max_grams=payload["max_grams"])
+        self.model.load_state_dict(payload["state_dict"])
+        self.model.to(device).eval()
+        self.device = device
+        self.train_plates = payload.get("train_plates", [])
+        self.transform = transforms.Compose([
+            transforms.Resize((224, 224)), transforms.ToTensor(),
+            transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225))])
+
+    @torch.inference_mode()
+    def __call__(self, image: Image.Image, segment: Segment, label: str, plate_box) -> float:
+        ys, xs = np.nonzero(segment.mask)
+        if not len(xs):
+            return 0.0
+        crop = image.convert("RGB").crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+        tensor = self.transform(crop).unsqueeze(0).to(self.device)
+        area = torch.tensor([segment.area / segment.mask.size], dtype=torch.float32, device=self.device)
+        return round(float(self.model(tensor, area)[0]), 1)
+
+
+def build_weight_estimator(dishes: DishTable, cfg: dict, root: Path, device: str):
+    """Learned estimator when weight.learned_checkpoint exists, otherwise geometric."""
+    cfg = dict(cfg)
+    checkpoint = cfg.pop("learned_checkpoint", None)
+    if checkpoint and (root / checkpoint).is_file():
+        return LearnedWeightEstimator(root / checkpoint, device)
+    if checkpoint:
+        print(f"Weight checkpoint {checkpoint} not found; using geometric weight estimates.")
+    return GeometricWeightEstimator(dishes, **cfg)
 
 
 class WeightEstimationNetwork(nn.Module):

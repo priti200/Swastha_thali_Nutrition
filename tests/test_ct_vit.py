@@ -87,7 +87,7 @@ def test_split_keeps_views_together_and_rejects_reserved_plates(tmp_path):
 def test_pipeline_uses_ct_predictions_and_handles_no_segments():
     from thali.pipeline import ThaliPipeline
     pipeline = ThaliPipeline.__new__(ThaliPipeline)
-    segment = SimpleNamespace(crop=lambda image: image, box=[0, 0, 5, 5])
+    segment = SimpleNamespace(crop=lambda image: image, box=[0, 0, 5, 5], mask=np.ones((5, 5), dtype=bool))
     pipeline.segmenter = lambda image: ([segment], None)
     pipeline.classifier_mode = 'ct_vit'
     pipeline.knn = pipeline.linear_classifier = None
@@ -121,7 +121,7 @@ def test_ct_pipeline_constructor_never_loads_dinov2(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'FeatureEncoder', lambda *args: pytest.fail('DINOv2 must not load'))
     monkeypatch.setattr(module, 'GroundedSAM2', lambda *args: None)
     monkeypatch.setattr(module, 'DishTable', lambda *args: None)
-    monkeypatch.setattr(module, 'GeometricWeightEstimator', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'build_weight_estimator', lambda *args, **kwargs: None)
     cfg = {'device': 'cpu', 'classifier': {'mode': 'ct_vit', 'checkpoint': 'best.pt'},
            'segmentation': {}, 'dish_table': 'dishes.csv', 'weight': {}}
     pipeline = module.ThaliPipeline(cfg, tmp_path)

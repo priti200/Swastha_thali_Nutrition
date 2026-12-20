@@ -23,7 +23,13 @@ classifier:
   head: data/recognition_head_round2.npz
   k: 9
   min_similarity: 0.35
+  # Linear head: below this probability the region is reported as "unknown" with no
+  # calories. Selected on WED dev plates on 20 December 2026 (tune_rejection.py).
+  min_confidence: 0.5
 weight:
   plate_diameter_cm: 28.0
   fallback_px_per_cm: 20.0
+  # Learned ResNet18 (21 g MAE vs 53.5 g geometric on WED test, 5 December 2026).
+  # Created by train_weight_estimator.py (not tracked); geometric is used if missing.
+  learned_checkpoint: checkpoints/weight_resnet18/best.pt
 dish_table: data/dish_table.csv
