@@ -1,0 +1,43 @@
+dish,aliases,kcal_per_100g,protein_g,carbs_g,fat_g,fibre_g,source,ref,match,status,note
+roti,chapati|phulka,202.31,5.88,35.65,3.56,6.31,INDB ASC096 Chapati/Roti,ASC096,close,needs_check,Chapati/Roti recipe; mess phulka may have less added fat
+rice,steamed-rice,117.19,2.6,25.72,0.18,1.25,INDB ASC113 Boiled rice (Uble chawal),ASC113,exact,needs_check,Boiled rice
+dal,leaf-dal|masoor-dal|muddha-pappu|non-spicy-dal|tomato-pappu,61.93,2.51,5.79,3.1,1.62,INDB ASC155 Mixed dal,ASC155,proxy,needs_check,Mixed dal used for all plain dals; the lentil and tempering oil vary
+sambar,,96.92,3.35,10.57,4.38,3.52,INDB ASC167 Sambar,ASC167,exact,needs_check,Sambar
+rasam,pachi-pulusu,26.74,1.13,3.37,0.88,1.6,INDB BFP176 Rasam with tamarind (Puli rasam/ Chintapandu rasam/ Charu/Saaru),BFP176,close,needs_check,Tamarind rasam; pachi-pulusu is an uncooked tamarind broth
+curry,non-spicy-curry|Bottle-gourd-curry|channa-brinjal|mirchi-ka-salan,120.0,3.0,10.0,8.0,,Old table row curry: Legacy generic curry proxy; does not model individual recipes or frying oil,curry,proxy,needs_check,Generic curry kept from the old table; no single INDB recipe fits
+kofta-curry,,120.0,3.0,10.0,8.0,,Old table row curry: Legacy generic curry proxy; does not model individual recipes or frying oil,curry,proxy,needs_check,All INDB vegetarian kofta curries were rejected (about 570-670 kcal and 60-72 g fat per 100 g: frying oil counted as eaten)
+aloo-curry,,89.56,1.52,10.42,4.47,2.42,INDB BFP239 Potato curry (Aloo ki sabzi),BFP239,close,needs_check,Potato curry (Aloo ki sabzi)
+sabzi,aloo-capsicum|aloo-fry|beans-curry|beetroot-kobari|beetroot-poriyal|cabbage-dry|dondakaya-fry|kakarakaya-fry,95.0,2.5,10.0,5.5,,Old table row sabzi: Legacy vegetable preparation proxy; individual ingredients and frying oil not measured,sabzi,proxy,needs_check,Generic dry vegetable kept from the old table
+beans-aloo-sabzi,,105.06,2.03,3.26,9.22,4.15,INDB BFP272 Beans foogath,BFP272,proxy,needs_check,Beans foogath; the potato share is not modelled
+green-vegetable-sabzi,,87.84,3.0,5.33,5.86,3.69,INDB ASC217 Sarson ka saag,ASC217,proxy,needs_check,Sarson ka saag used for leafy greens; the actual vegetable is not confirmed
+mixed-veg-curry,,83.07,2.77,7.19,4.66,3.35,INDB BFP241 Vegetable curry with coconut,BFP241,proxy,needs_check,Vegetable curry with coconut; mess recipe not confirmed
+curd,raita,61.0,3.5,4.7,3.3,0.0,Old table row curd: Legacy plain curd reference; raita proxy excludes additions; milk fat varies | fibre: Dairy foods contain no dietary fibre,curd,proxy,needs_check,Plain curd; raita additions not modelled
+buttermilk,,18.84,1.35,1.86,0.72,0.02,INDB ASC022 Lassi (salted),ASC022,close,needs_check,Salted lassi used for buttermilk (chaas)
+milk,,,,,,,,,,missing,INDB has no plain milk; use IFCT 2017 or the mess milk packet
+tea,,16.14,0.39,2.58,0.53,0.0,INDB ASC001 Hot tea (Garam Chai),ASC001,exact,needs_check,Hot tea with milk and sugar
+sweet-corn,,,,,,,,,,missing,INDB has no boiled sweet corn; use IFCT 2017
+soup,,,,,,,,,,missing,Soup type unknown and every INDB hot soup fails the calorie check
+tomato-soup,,,,,,,,,,missing,INDB hot tomato soups fail the calorie check; the only consistent one is a cold soup
+porridge,,81.57,2.64,8.87,4.08,0.62,INDB ASC047 Cracked wheat porridge (Meetha daliya),ASC047,proxy,needs_check,Sweet cracked wheat porridge; the mess porridge type is not confirmed
+semiya-upma,,149.11,3.11,16.88,7.45,3.21,INDB BFP040 Vermicelli upma (Semiya/Seviyan upma),BFP040,exact,needs_check,Vermicelli upma
+idli,,137.54,4.64,28.18,0.33,2.31,INDB ASC144 Idli,ASC144,exact,needs_check,Idli
+jeera-rice,,135.24,2.47,23.61,3.2,1.4,INDB BFP134 Cumin pulao (Jeera/Zeera pulao),BFP134,exact,needs_check,Cumin pulao
+paneer,,176.52,7.8,8.4,12.38,1.4,INDB ASC195 Paneer curry,ASC195,proxy,needs_check,Paneer curry; the mess dish is not confirmed
+chana,,163.43,6.1,19.98,6.84,4.73,INDB ASC162 Chickpeas curry (Safed channa curry),ASC162,proxy,needs_check,White chickpea curry; the mess may serve black chana or sundal
+marie-biscuit,,380.76,5.86,50.29,17.67,1.07,INDB ASC441 Sweet plain biscuit,ASC441,proxy,needs_check,Home-made sweet plain biscuit; replace with the packet label
+veg-pulao,,113.05,2.72,17.49,3.33,2.67,INDB ASC115 Mixed vegetable pulao,ASC115,close,needs_check,Mixed vegetable pulao
+veg-biryani,veg-dum-briyani|veg-dum-biryani,174.61,3.16,18.56,9.51,3.31,INDB ASC123 Vegetable biryani/biriyani,ASC123,close,needs_check,Vegetable biryani
+rajma,boiled-kidney-beans,143.73,5.95,16.38,5.77,5.83,INDB ASC165 Kidney bean curry (Rajmah curry),ASC165,close,needs_check,Kidney bean curry (Rajmah curry)
+papad,,370.0,22.0,58.0,3.0,,Old table row papad: Legacy project papad estimate; frying oil not separately measured,papad,reference,needs_check,Kept from the old table
+pickle,mango-pickle,180.0,2.0,8.0,16.0,,Old table row pickle: Legacy generic pickle proxy; recipe and oil vary,pickle,proxy,needs_check,Kept from the old table
+sweet,,350.0,5.0,50.0,15.0,,Old table row sweet: Legacy generic sweet estimate; recipe not measured,sweet,proxy,needs_check,Kept from the old table
+salad,,25.0,1.0,5.0,0.2,,Old table row salad: Legacy project plain salad estimate; dressing excluded,salad,reference,needs_check,Kept from the old table; plain vegetables without dressing
+banana,,97.0,0.7,22.7,0.3,2.6,Old table row banana: https://suhri.in/nutrition/calories-in-indian-foods ; raw edible banana reference; accessed 2026-11-30 | fibre: USDA SR28 NDB 09040 raw banana,banana,reference,needs_check,Kept from the old table
+papaya,,43.0,0.5,10.8,0.3,1.7,Old table row papaya: https://suhri.in/nutrition/calories-in-indian-foods ; raw edible papaya reference; accessed 2026-11-30 | fibre: USDA SR28 NDB 09226 raw papaya,papaya,reference,needs_check,Kept from the old table
+watermelon,,30.0,0.6,7.5,0.1,0.4,Old table row watermelon: https://suhri.in/nutrition/calories-in-indian-foods ; raw edible watermelon reference; accessed 2026-11-30 | fibre: USDA SR28 NDB 09326 raw watermelon,watermelon,reference,needs_check,Kept from the old table
+muskmelon,,34.0,0.84,8.16,0.19,0.9,Old table row muskmelon: https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf ; NDB 09181 raw edible cantaloupe reference; accessed 2026-11-30 | fibre: USDA SR28 NDB 09181 raw cantaloupe,muskmelon,reference,needs_check,Kept from the old table
+chicken-biryani,chicken-dum-biryani,104.0,7.2,13.6,2.4,,Old table row chicken-biryani: https://suhri.in/nutrition/calories-in-indian-foods ; generic chicken biryani recipe reference; accessed 2026-11-30,chicken-biryani,reference,needs_check,Kept from the old table; INDB has mutton but not chicken biryani
+plain-boondi,boondi,608.38,11.23,35.25,46.94,,Old table row plain-boondi: https://www.govindjee.store/products/boondi-plain ; packaged plain fried boondi reference; not sweet boondi; accessed 2026-11-30,plain-boondi,reference,needs_check,Kept from the old table
+coconut-chutney,chutney,265.92,3.59,8.29,25.0,6.73,INDB ASC386 Coconut chutney (Nariyal ki chutney),ASC386,close,needs_check,Coconut chutney; agrees with the old table (266 kcal)
+rice-kheer,payasam,75.03,2.3,10.05,2.97,0.17,INDB ASC282 Rice kheer (Chawal ki kheer),ASC282,close,needs_check,Rice kheer
+bisi-bele-bath,,120.0,4.5,20.0,2.5,,Old table row bisi-bele-bath: https://www.swastya.ai/calories/bisi-bele-bath ; cooked recipe reference; accessed 2026-11-30,bisi-bele-bath,reference,needs_check,Kept from the old table; not in INDB

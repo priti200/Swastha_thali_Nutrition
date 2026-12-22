@@ -1,0 +1,43 @@
+dish,aliases,source,ref,match,note
+roti,chapati|phulka,indb,ASC096,close,Chapati/Roti recipe; mess phulka may have less added fat
+rice,steamed-rice,indb,ASC113,exact,Boiled rice
+dal,leaf-dal|masoor-dal|muddha-pappu|non-spicy-dal|tomato-pappu,indb,ASC155,proxy,Mixed dal used for all plain dals; the lentil and tempering oil vary
+sambar,,indb,ASC167,exact,Sambar
+rasam,pachi-pulusu,indb,BFP176,close,Tamarind rasam; pachi-pulusu is an uncooked tamarind broth
+curry,non-spicy-curry|Bottle-gourd-curry|channa-brinjal|mirchi-ka-salan,legacy,curry,proxy,Generic curry kept from the old table; no single INDB recipe fits
+kofta-curry,,legacy,curry,proxy,All INDB vegetarian kofta curries were rejected (about 570-670 kcal and 60-72 g fat per 100 g: frying oil counted as eaten)
+aloo-curry,,indb,BFP239,close,Potato curry (Aloo ki sabzi)
+sabzi,aloo-capsicum|aloo-fry|beans-curry|beetroot-kobari|beetroot-poriyal|cabbage-dry|dondakaya-fry|kakarakaya-fry,legacy,sabzi,proxy,Generic dry vegetable kept from the old table
+beans-aloo-sabzi,,indb,BFP272,proxy,Beans foogath; the potato share is not modelled
+green-vegetable-sabzi,,indb,ASC217,proxy,Sarson ka saag used for leafy greens; the actual vegetable is not confirmed
+mixed-veg-curry,,indb,BFP241,proxy,Vegetable curry with coconut; mess recipe not confirmed
+curd,raita,legacy,curd,proxy,Plain curd; raita additions not modelled
+buttermilk,,indb,ASC022,close,Salted lassi used for buttermilk (chaas)
+milk,,missing,,,INDB has no plain milk; use IFCT 2017 or the mess milk packet
+tea,,indb,ASC001,exact,Hot tea with milk and sugar
+sweet-corn,,missing,,,INDB has no boiled sweet corn; use IFCT 2017
+soup,,missing,,,Soup type unknown and every INDB hot soup fails the calorie check
+tomato-soup,,missing,,,INDB hot tomato soups fail the calorie check; the only consistent one is a cold soup
+porridge,,indb,ASC047,proxy,Sweet cracked wheat porridge; the mess porridge type is not confirmed
+semiya-upma,,indb,BFP040,exact,Vermicelli upma
+idli,,indb,ASC144,exact,Idli
+jeera-rice,,indb,BFP134,exact,Cumin pulao
+paneer,,indb,ASC195,proxy,Paneer curry; the mess dish is not confirmed
+chana,,indb,ASC162,proxy,White chickpea curry; the mess may serve black chana or sundal
+marie-biscuit,,indb,ASC441,proxy,Home-made sweet plain biscuit; replace with the packet label
+veg-pulao,,indb,ASC115,close,Mixed vegetable pulao
+veg-biryani,veg-dum-briyani|veg-dum-biryani,indb,ASC123,close,Vegetable biryani
+rajma,boiled-kidney-beans,indb,ASC165,close,Kidney bean curry (Rajmah curry)
+papad,,legacy,papad,reference,Kept from the old table
+pickle,mango-pickle,legacy,pickle,proxy,Kept from the old table
+sweet,,legacy,sweet,proxy,Kept from the old table
+salad,,legacy,salad,reference,Kept from the old table; plain vegetables without dressing
+banana,,legacy,banana,reference,Kept from the old table
+papaya,,legacy,papaya,reference,Kept from the old table
+watermelon,,legacy,watermelon,reference,Kept from the old table
+muskmelon,,legacy,muskmelon,reference,Kept from the old table
+chicken-biryani,chicken-dum-biryani,legacy,chicken-biryani,reference,Kept from the old table; INDB has mutton but not chicken biryani
+plain-boondi,boondi,legacy,plain-boondi,reference,Kept from the old table
+coconut-chutney,chutney,indb,ASC386,close,Coconut chutney; agrees with the old table (266 kcal)
+rice-kheer,payasam,indb,ASC282,close,Rice kheer
+bisi-bele-bath,,legacy,bisi-bele-bath,reference,Kept from the old table; not in INDB
