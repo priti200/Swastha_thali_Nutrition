@@ -91,3 +91,17 @@ def test_shipped_table_covers_every_amrita_label():
     with open("data/amrita/reference_labels.csv", newline="", encoding="utf-8") as handle:
         labels = {row["label"] for row in csv.DictReader(handle)} - {"skip"}
     assert all(table.get(label) is not None for label in labels)
+
+
+def test_external_values_are_used_and_checked(tmp_path):
+    legacy_path = tmp_path / "old.csv"
+    legacy_path.write_text("dish,kcal_per_100g,protein_g,carbs_g,fat_g,source\ncurd,61,3.5,4.7,3.3,old\n")
+    legacy = DishTable(legacy_path)
+    spec = {"dish": "sweet-corn", "aliases": "", "source": "external", "ref": "sweet-corn", "match": "", "note": ""}
+    good = {"sweet-corn": {"kcal_per_100g": "96", "protein_g": "3.41", "carbs_g": "21.0", "fat_g": "1.5",
+                           "fibre_g": "2.4", "source": "USDA FDC 169999"}}
+    row = build({}, [spec], legacy, {}, good)[0]
+    assert row["fibre_g"] == 2.4 and row["source"] == "USDA FDC 169999"
+    bad = {"sweet-corn": {**good["sweet-corn"], "kcal_per_100g": "300"}}
+    with pytest.raises(ValueError, match="refused"):
+        build({}, [spec], legacy, {}, bad)

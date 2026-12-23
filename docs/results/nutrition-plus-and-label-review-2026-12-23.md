@@ -8,15 +8,17 @@ so every earlier result still stands.
 | | Old table (`dish_table.csv`) | New table (`nutrition_plus.csv`) |
 |---|---|---|
 | Nutrients | kcal, protein, carbs, fat | kcal, protein, carbs, fat, **fibre** |
-| Amrita foods with calories (of 27) | 11 | **23** |
-| Amrita foods with fibre (of 27) | 0 | **21** |
+| Amrita foods with calories (of 27) | 11 | **26** |
+| Amrita foods with fibre (of 27) | 0 | **24** |
 | WED classes covered (of 41) | 41 | 41 |
 
 Rebuild: `python -m nutrition_plus.build_table --indb path/to/INDB.xlsx`.
 Use: `NutritionTable().plate([("idli", 120), ("sambar", 150)])`, or `add_nutrition(result, table)` on a saved pipeline result.
 
 **Sources.** 23 dishes come from the Indian Nutrient Databank (INDB, Vijayakumar et al. 2024); the rest are
-kept from the old table, with fibre from USDA SR28 for four fruits and 0 g for curd.
+kept from the old table, with fibre from USDA SR28 for four fruits and 0 g for curd. Milk, sweet corn and
+tomato soup come from `external_values.csv`: the Amul Taaza toned milk label and two USDA FoodData Central
+records (read through a mirror site, as the USDA pages did not load). These must still pass an energy check.
 Every row lists its source and how close the match is (`exact`, `close`, `proxy`). Every row is marked
 `needs_check` until a second person checks it.
 
@@ -26,9 +28,9 @@ Every row lists its source and how close the match is (`exact`, `close`, `proxy`
 - 131 rows have more than 35 g fat per 100 g. For vegetarian kofta curries, pakoras and vadas (about 60–76 g),
   this looks like all the frying oil being counted as eaten. Kofta curry therefore keeps the old generic curry value.
 
-**Still missing (4 Amrita foods):** milk, sweet corn, soup, tomato soup. INDB has no plain milk or boiled corn,
-and its hot soups fail the energy check. These need IFCT 2017 values or the mess's own recipes or packets.
-A plate containing any of them gets no total for that nutrient, rather than a total that quietly counts it as zero.
+**Still missing (1 Amrita food):** generic "soup", because its type is unknown. Milk is a toned-milk proxy and
+tomato soup a canned-soup proxy until the mess's milk and recipe are known.
+A plate containing a missing food gets no total for that nutrient, rather than a total that quietly counts it as zero.
 
 **Values that changed a lot from the old table** (kcal per 100 g, to check first):
 
@@ -62,4 +64,4 @@ no longer rest on draft labels.
 
 ## Tests
 
-61 passed (46 earlier + 9 for `nutrition_plus` + 6 for `label_review`).
+62 passed (46 earlier + 10 for `nutrition_plus` + 6 for `label_review`).

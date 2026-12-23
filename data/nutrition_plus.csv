@@ -13,11 +13,11 @@ green-vegetable-sabzi,,87.84,3.0,5.33,5.86,3.69,INDB ASC217 Sarson ka saag,ASC21
 mixed-veg-curry,,83.07,2.77,7.19,4.66,3.35,INDB BFP241 Vegetable curry with coconut,BFP241,proxy,needs_check,Vegetable curry with coconut; mess recipe not confirmed
 curd,raita,61.0,3.5,4.7,3.3,0.0,Old table row curd: Legacy plain curd reference; raita proxy excludes additions; milk fat varies | fibre: Dairy foods contain no dietary fibre,curd,proxy,needs_check,Plain curd; raita additions not modelled
 buttermilk,,18.84,1.35,1.86,0.72,0.02,INDB ASC022 Lassi (salted),ASC022,close,needs_check,Salted lassi used for buttermilk (chaas)
-milk,,,,,,,,,,missing,INDB has no plain milk; use IFCT 2017 or the mess milk packet
+milk,,58.0,3.0,4.7,3.0,0.0,Amul Taaza toned milk label per 100 ml as listed by Dudhsagar Dairy (https://dudhsagardairy.coop/dairy/products/amul-taaza/) and Spencer's (https://spencers.in/amul-taaza-toned-fresh-milk-pouch-500ml-1259596.html); treated as per 100 g; fibre 0 for dairy; accessed 2026-12-23,milk,proxy,needs_check,Toned milk (Amul Taaza label); the mess milk brand and fat level are not confirmed
 tea,,16.14,0.39,2.58,0.53,0.0,INDB ASC001 Hot tea (Garam Chai),ASC001,exact,needs_check,Hot tea with milk and sugar
-sweet-corn,,,,,,,,,,missing,INDB has no boiled sweet corn; use IFCT 2017
+sweet-corn,,96.0,3.41,21.0,1.5,2.4,"USDA FDC 169999 Corn, sweet, yellow, cooked, boiled, drained, without salt (SR Legacy), read via https://getfoodfacts.com/food/corn-sweet-yellow-cooked-boiled-drained-without-salt-169999 ; accessed 2026-12-23",sweet-corn,close,needs_check,USDA boiled yellow sweet corn; INDB has none
 soup,,,,,,,,,,missing,Soup type unknown and every INDB hot soup fails the calorie check
-tomato-soup,,,,,,,,,,missing,INDB hot tomato soups fail the calorie check; the only consistent one is a cold soup
+tomato-soup,,32.0,0.71,7.45,0.21,0.5,"USDA FDC 171176 Soup, tomato, canned, prepared with equal volume water, commercial (SR Legacy), read via https://getfoodfacts.com/food/soup-tomato-canned-prepared-with-equal-volume-water-commercial-171176 ; accessed 2026-12-23",tomato-soup,proxy,needs_check,USDA canned tomato soup made with water; INDB hot tomato soups fail the calorie check; mess recipe not known
 porridge,,81.57,2.64,8.87,4.08,0.62,INDB ASC047 Cracked wheat porridge (Meetha daliya),ASC047,proxy,needs_check,Sweet cracked wheat porridge; the mess porridge type is not confirmed
 semiya-upma,,149.11,3.11,16.88,7.45,3.21,INDB BFP040 Vermicelli upma (Semiya/Seviyan upma),BFP040,exact,needs_check,Vermicelli upma
 idli,,137.54,4.64,28.18,0.33,2.31,INDB ASC144 Idli,ASC144,exact,needs_check,Idli

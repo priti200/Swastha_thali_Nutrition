@@ -1,0 +1,4 @@
+dish,kcal_per_100g,protein_g,carbs_g,fat_g,fibre_g,source
+milk,58,3.0,4.7,3.0,0,"Amul Taaza toned milk label per 100 ml as listed by Dudhsagar Dairy (https://dudhsagardairy.coop/dairy/products/amul-taaza/) and Spencer's (https://spencers.in/amul-taaza-toned-fresh-milk-pouch-500ml-1259596.html); treated as per 100 g; fibre 0 for dairy; accessed 2026-12-23"
+sweet-corn,96,3.41,21.0,1.50,2.4,"USDA FDC 169999 Corn, sweet, yellow, cooked, boiled, drained, without salt (SR Legacy), read via https://getfoodfacts.com/food/corn-sweet-yellow-cooked-boiled-drained-without-salt-169999 ; accessed 2026-12-23"
+tomato-soup,32,0.71,7.45,0.21,0.5,"USDA FDC 171176 Soup, tomato, canned, prepared with equal volume water, commercial (SR Legacy), read via https://getfoodfacts.com/food/soup-tomato-canned-prepared-with-equal-volume-water-commercial-171176 ; accessed 2026-12-23"

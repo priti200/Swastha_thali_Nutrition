@@ -3,6 +3,7 @@
 Each dish in nutrition_plus/dish_sources.csv takes its values from one place:
   indb    - one recipe from the Indian Nutrient Databank (per 100 g of cooked recipe)
   legacy  - the row of the same name in data/dish_table.csv (no fibre unless fibre_extra.csv has it)
+  external - a row of nutrition_plus/external_values.csv (a food label or USDA record, with its source)
   missing - no reliable source found; every nutrient stays blank
 
 A chosen INDB recipe is refused if it fails either check below, so a bad entry cannot slip in:
@@ -36,6 +37,14 @@ def energy_gap(row):
     return abs(computed - row["kcal_per_100g"]) / max(row["kcal_per_100g"], 1.0)
 
 
+def external_problems(row):
+    """Looser check for label and USDA values: carbs there include fibre, which gives about 2 kcal/g."""
+    fibre = row["fibre_g"] or 0.0
+    computed = 4 * row["protein_g"] + 4 * (row["carbs_g"] - fibre) + 9 * row["fat_g"] + 2 * fibre
+    gap = abs(computed - row["kcal_per_100g"]) / max(row["kcal_per_100g"], 1.0)
+    return [f"energy does not match protein, carbs, fat and fibre ({gap:.0%} gap)"] if gap > MAX_ENERGY_GAP else []
+
+
 def indb_problems(row):
     problems = []
     if energy_gap(row) > MAX_ENERGY_GAP:
@@ -66,7 +75,8 @@ def read_csv(path):
         return list(csv.DictReader(handle))
 
 
-def build(indb, sources, legacy, fibre_extra):
+def build(indb, sources, legacy, fibre_extra, external=None):
+    external = external or {}
     out, seen = [], set()
     for spec in sources:
         names = [spec["dish"], *filter(None, spec["aliases"].split("|"))]
@@ -97,6 +107,16 @@ def build(indb, sources, legacy, fibre_extra):
             if extra:
                 row["source"] += f" | fibre: {extra['source']}"
             row["status"] = "needs_check"
+        elif spec["source"] == "external":
+            entry = external.get(dish_key(spec["ref"]))
+            if entry is None:
+                raise ValueError(f"{spec['dish']}: no row {spec['ref']} in external_values.csv")
+            values = {key: float(entry[key]) for key in INDB_COLUMNS}
+            problems = external_problems(values)
+            if problems:
+                raise ValueError(f"{spec['dish']}: external value refused: " + "; ".join(problems))
+            row.update(values)
+            row["source"], row["status"] = entry["source"], "needs_check"
         elif spec["source"] == "missing":
             row.update({key: None for key in INDB_COLUMNS})
             row["source"], row["status"] = "", "missing"
@@ -126,7 +146,8 @@ def main():
 
     legacy = DishTable(ROOT / "data" / "dish_table.csv")
     fibre_extra = {dish_key(r["dish"]): r for r in read_csv(HERE / "fibre_extra.csv")}
-    rows = build(load_indb(args.indb), read_csv(HERE / "dish_sources.csv"), legacy, fibre_extra)
+    external = {dish_key(r["dish"]): r for r in read_csv(HERE / "external_values.csv")}
+    rows = build(load_indb(args.indb), read_csv(HERE / "dish_sources.csv"), legacy, fibre_extra, external)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)

@@ -13,11 +13,11 @@ green-vegetable-sabzi,,indb,ASC217,proxy,Sarson ka saag used for leafy greens; t
 mixed-veg-curry,,indb,BFP241,proxy,Vegetable curry with coconut; mess recipe not confirmed
 curd,raita,legacy,curd,proxy,Plain curd; raita additions not modelled
 buttermilk,,indb,ASC022,close,Salted lassi used for buttermilk (chaas)
-milk,,missing,,,INDB has no plain milk; use IFCT 2017 or the mess milk packet
+milk,,external,milk,proxy,Toned milk (Amul Taaza label); the mess milk brand and fat level are not confirmed
 tea,,indb,ASC001,exact,Hot tea with milk and sugar
-sweet-corn,,missing,,,INDB has no boiled sweet corn; use IFCT 2017
+sweet-corn,,external,sweet-corn,close,USDA boiled yellow sweet corn; INDB has none
 soup,,missing,,,Soup type unknown and every INDB hot soup fails the calorie check
-tomato-soup,,missing,,,INDB hot tomato soups fail the calorie check; the only consistent one is a cold soup
+tomato-soup,,external,tomato-soup,proxy,USDA canned tomato soup made with water; INDB hot tomato soups fail the calorie check; mess recipe not known
 porridge,,indb,ASC047,proxy,Sweet cracked wheat porridge; the mess porridge type is not confirmed
 semiya-upma,,indb,BFP040,exact,Vermicelli upma
 idli,,indb,ASC144,exact,Idli
